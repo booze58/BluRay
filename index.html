@@ -207,7 +207,7 @@
       <div class="bg-neutral-900/70 border border-neutral-800 rounded-2xl p-4 space-y-3">
         <div class="text-xs font-bold uppercase tracking-wider text-orange-400">1. Excel-Datei (BluRay2.xlsm) von OneDrive</div>
         <p class="text-xs text-neutral-400 leading-relaxed">
-          Wähle deine <code class="text-neutral-200">BluRay2.xlsm</code> direkt über den Android-Dateimanager aus deinem OneDrive-Ordner aus oder füge einen OneDrive-Freigabelink ein. Die Tabelle <code class="text-neutral-200">DB</code> wird automatisch eingelesen.
+          Für den <strong>automatischen Sync ohne Dateimanager</strong> trage unten einen OneDrive-Freigabelink ein (oder lege <code class="text-neutral-200">BluRay2.xlsm</code> neben die App). Alternativ kannst du die Datei jederzeit manuell auswählen.
         </p>
 
         <div class="flex flex-col sm:flex-row gap-2">
@@ -517,7 +517,21 @@
             </div>
           ` : ''}
 
-          ${coverSection}
+          <div class="flex items-center justify-between gap-2">
+            <button type="button" class="prev-movie-btn p-2.5 rounded-xl bg-neutral-900 hover:bg-neutral-800 border border-neutral-700 hover:border-orange-500/60 text-neutral-200 hover:text-orange-400 transition shrink-0 cursor-pointer" title="Vorhergehender Film" aria-label="Vorhergehender Film">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M15 19l-7-7 7-7"></path>
+              </svg>
+            </button>
+            <div class="flex-1 min-w-0">
+              ${coverSection}
+            </div>
+            <button type="button" class="next-movie-btn p-2.5 rounded-xl bg-neutral-900 hover:bg-neutral-800 border border-neutral-700 hover:border-orange-500/60 text-neutral-200 hover:text-orange-400 transition shrink-0 cursor-pointer" title="Nächster Film" aria-label="Nächster Film">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 5l7 7-7 7"></path>
+              </svg>
+            </button>
+          </div>
 
           <div class="text-center space-y-2">
             <h2 class="text-lg font-bold text-white leading-snug">${escapeHtml(movie.t)}</h2>
@@ -583,6 +597,18 @@
       `;
     }
 
+    function bindDetailActions(container, isRandom = false) {
+      container.querySelectorAll('.next-random-btn').forEach(btn => {
+        btn.addEventListener('click', pickRandomMovie);
+      });
+      container.querySelectorAll('.prev-movie-btn').forEach(btn => {
+        btn.addEventListener('click', () => navigateAdjacentMovie(-1, isRandom));
+      });
+      container.querySelectorAll('.next-movie-btn').forEach(btn => {
+        btn.addEventListener('click', () => navigateAdjacentMovie(1, isRandom));
+      });
+    }
+
     async function openMovieDetails(movie, isRandom = false) {
       state.selectedMovie = movie;
       const html = await buildDetailHtml(movie, isRandom);
@@ -590,25 +616,42 @@
       // Desktop / Querformat Panel befüllen
       const desktopContent = document.getElementById('desktopDetailContent');
       desktopContent.innerHTML = html;
-      desktopContent.querySelectorAll('.next-random-btn').forEach(btn => {
-        btn.addEventListener('click', pickRandomMovie);
-      });
+      bindDetailActions(desktopContent, isRandom);
 
       // Auf schmalen Hochformat-Screens Modal öffnen
       const isLandscapeOrWide = window.matchMedia('(orientation: landscape), (min-width: 768px)').matches;
       if (!isLandscapeOrWide) {
         const mobileContent = document.getElementById('mobileDetailContent');
         mobileContent.innerHTML = html;
-        mobileContent.querySelectorAll('.next-random-btn').forEach(btn => {
-          btn.addEventListener('click', pickRandomMovie);
-        });
+        bindDetailActions(mobileContent, isRandom);
         document.getElementById('mobileDetailModal').classList.remove('hidden');
       }
     }
 
-    function pickRandomMovie() {
+    function getNavigationPool() {
       const pool = getFilteredMovies();
-      const source = pool.length > 0 ? pool : state.movies;
+      return pool.length > 0 ? pool : state.movies;
+    }
+
+    function getAdjacentMovie(movie, delta) {
+      const pool = getNavigationPool();
+      if (!pool.length || !movie) return null;
+      const idx = pool.findIndex(m => m.t === movie.t && m.img === movie.img && m.k4 === movie.k4 && m.k2 === movie.k2 && m.d3 === movie.d3 && m.dvd === movie.dvd && m.prov === movie.prov);
+      const currentIndex = idx !== -1 ? idx : pool.findIndex(m => m.t === movie.t);
+      if (currentIndex === -1) return pool[0];
+      const nextIndex = (currentIndex + delta + pool.length) % pool.length;
+      return pool[nextIndex];
+    }
+
+    function navigateAdjacentMovie(delta, isRandom = false) {
+      const target = getAdjacentMovie(state.selectedMovie, delta);
+      if (target) {
+        openMovieDetails(target, isRandom);
+      }
+    }
+
+    function pickRandomMovie() {
+      const source = getNavigationPool();
       if (source.length === 0) return;
       let candidate = source[Math.floor(Math.random() * source.length)];
       if (source.length > 1 && state.selectedMovie && candidate.t === state.selectedMovie.t) {
@@ -699,22 +742,84 @@
       const icon = document.getElementById('sync-icon');
       icon.classList.add('animate-spin');
       try {
-        // 1. Falls OneDrive Direkt-Link hinterlegt ist, versuchen wir diesen abzurufen
+        // Hilfsfunktion: OneDrive-Links in Download-URLs umwandeln & ggf. über CORS-Proxy abrufen
+        function buildOneDriveDownloadCandidates(rawUrl) {
+          const candidates = [];
+          const trimmed = rawUrl.trim();
+          if (!trimmed) return candidates;
+
+          let directUrl = trimmed;
+          try {
+            if (trimmed.includes('1drv.ms') || trimmed.includes('onedrive.live.com')) {
+              const base64 = btoa(unescape(encodeURIComponent(trimmed)))
+                .replace(/\+/g, '-')
+                .replace(/\//g, '_')
+                .replace(/=+$/, '');
+              candidates.push(`https://api.onedrive.com/v1.0/shares/u!${base64}/root/content`);
+            }
+            if (/([?&])download=\d+/i.test(directUrl)) {
+              directUrl = directUrl.replace(/([?&])download=\d+/i, '$1download=1');
+            } else {
+              directUrl = directUrl + (directUrl.includes('?') ? '&' : '?') + 'download=1';
+            }
+          } catch (e) {}
+
+          candidates.unshift(directUrl);
+          if (trimmed !== directUrl) candidates.push(trimmed);
+
+          const withProxies = [];
+          for (const u of candidates) {
+            withProxies.push(u);
+            withProxies.push(`https://corsproxy.io/?${encodeURIComponent(u)}`);
+            withProxies.push(`https://api.allorigins.win/raw?url=${encodeURIComponent(u)}`);
+          }
+          return [...new Set(withProxies)];
+        }
+
+        // 1. Falls OneDrive-Link hinterlegt ist, automatisch abrufen
         const odUrl = (localStorage.getItem('blurays_onedrive_excel_url') || '').trim();
         if (odUrl) {
-          try {
-            const dlUrl = odUrl.includes('download=1') ? odUrl : (odUrl + (odUrl.includes('?') ? '&' : '?') + 'download=1');
-            const res = await fetch(dlUrl);
-            if (res.ok) {
+          const candidates = buildOneDriveDownloadCandidates(odUrl);
+          for (const candidateUrl of candidates) {
+            try {
+              const res = await fetch(candidateUrl, { cache: 'no-store' });
+              if (!res.ok) continue;
               const buf = await res.arrayBuffer();
+              const headerBytes = new Uint8Array(buf.slice(0, 4));
+              // PK.. (ZIP/XLSM/XLSX) oder D0 CF (XLS) prüfen, damit keine HTML-Loginseite als Excel geparst wird
+              const isZip = headerBytes[0] === 0x50 && headerBytes[1] === 0x4b;
+              const isOle = headerBytes[0] === 0xd0 && headerBytes[1] === 0xcf;
+              if (!isZip && !isOle) continue;
+
               const parsed = parseExcelBuffer(buf);
               state.movies = parsed;
               localStorage.setItem('blurays_movies_v1', JSON.stringify(state.movies));
               await pushMoviesToFirebase(state.movies);
               renderMovieList();
               updateStatusBadge(true, `OneDrive Sync (${state.movies.length} Filme)`);
-              showToast(`Aktualisiert (${state.movies.length} Filme)`);
+              showToast(`OneDrive Sync: ${state.movies.length} Filme`);
               return;
+            } catch (e) {}
+          }
+        }
+
+        // 1b. Falls BluRay2.xlsm / BluRay2.xlsx direkt im App-Verzeichnis liegt, automatisch laden
+        for (const localFile of ['./BluRay2.xlsm', './BluRay2.xlsx']) {
+          try {
+            const res = await fetch(localFile, { cache: 'no-store' });
+            if (res.ok) {
+              const buf = await res.arrayBuffer();
+              const headerBytes = new Uint8Array(buf.slice(0, 4));
+              if ((headerBytes[0] === 0x50 && headerBytes[1] === 0x4b) || (headerBytes[0] === 0xd0 && headerBytes[1] === 0xcf)) {
+                const parsed = parseExcelBuffer(buf);
+                state.movies = parsed;
+                localStorage.setItem('blurays_movies_v1', JSON.stringify(state.movies));
+                await pushMoviesToFirebase(state.movies);
+                renderMovieList();
+                updateStatusBadge(true, `Excel Sync (${state.movies.length} Filme)`);
+                showToast(`Excel aktualisiert (${state.movies.length} Filme)`);
+                return;
+              }
             }
           } catch (e) {}
         }
