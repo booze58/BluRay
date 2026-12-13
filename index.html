@@ -489,7 +489,8 @@
     async function buildDetailHtml(movie, isRandom = false) {
       const cleanTitle = buildSearchTitle(movie.t);
       const encodedQuery = encodeURIComponent(cleanTitle);
-      const ofdbUrl = `https://www.ofdb.de/suchergebnis/?query=${encodedQuery}&page=1`;
+      const ofdbUrl = `https://www.ofdb.de/suchergebnis/?${encodedQuery}`;
+      const ofdbAltUrl = `https://www.ofdb.de/view.php?SText=${encodedQuery}&Kat=All&page=suchergebnis`;
       const tmdbUrl = `https://www.themoviedb.org/search?query=${encodedQuery}`;
 
       const coverUrl = await getCoverUrl(movie.img);
@@ -540,6 +541,7 @@
           <!-- Links zu OFDb.de und TMDB -->
           <div class="grid grid-cols-2 gap-2.5 pt-1">
             <a href="${ofdbUrl}" target="_blank" rel="noopener noreferrer"
+               title="Auf OFDb.de nach «${escapeHtml(cleanTitle)}» suchen"
                class="py-2.5 px-3 rounded-xl bg-neutral-900 hover:bg-neutral-800 border border-neutral-700 hover:border-orange-500/50 text-white font-semibold text-xs flex items-center justify-center gap-1.5 transition">
               <span>OFDb.de</span>
               <svg class="w-3.5 h-3.5 text-orange-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -547,12 +549,17 @@
               </svg>
             </a>
             <a href="${tmdbUrl}" target="_blank" rel="noopener noreferrer"
+               title="Auf TMDB nach «${escapeHtml(cleanTitle)}» suchen"
                class="py-2.5 px-3 rounded-xl bg-neutral-900 hover:bg-neutral-800 border border-neutral-700 hover:border-orange-500/50 text-white font-semibold text-xs flex items-center justify-center gap-1.5 transition">
               <span>TMDB</span>
               <svg class="w-3.5 h-3.5 text-orange-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>
               </svg>
             </a>
+          </div>
+          <div class="flex items-center justify-between gap-2 bg-neutral-900/70 border border-neutral-800/90 rounded-xl px-3 py-2 text-[11px]">
+            <span class="text-neutral-400 truncate">Suchbegriff: <strong class="text-neutral-200">${escapeHtml(cleanTitle)}</strong></span>
+            <button type="button" data-copy-title="${escapeHtml(cleanTitle)}" class="copy-search-btn text-orange-400 hover:text-orange-300 font-semibold shrink-0 underline cursor-pointer">Kopieren</button>
           </div>
         </div>
       `;
@@ -830,6 +837,7 @@
       for (const file of fileList) {
         if (!file.type.startsWith('image/') && !/\.(jpg|jpeg|png|webp)$/i.test(file.name)) continue;
         await saveCoverBlob(file.name, file);
+        await pushCoverToFirebase(file.name, file);
         saved++;
       }
       await updateCoverCountUI();
@@ -848,14 +856,79 @@
       e.target.value = '';
     });
 
-    // Initialisierung
-    loadInitialMovies();
-    renderMovieList();
-    renderEmptyDesktopDetail();
-    updateStatusBadge(true, `${state.movies.length} Filme bereit`);
-    if (getFirebaseUrl()) {
-      syncAll();
+    // Cover-Sync über Firebase (falls konfiguriert) + lokaler Cache
+    async function pushCoverToFirebase(filename, blob) {
+      const base = getFirebaseUrl();
+      if (!base) return;
+      try {
+        const reader = new FileReader();
+        const dataUrl = await new Promise((resolve, reject) => {
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = reject;
+          reader.readAsDataURL(blob);
+        });
+        // Nur kleinere Bilder (< 900 KB) direkt in Firebase Realtime DB spiegeln
+        if (typeof dataUrl === 'string' && dataUrl.length < 900000) {
+          const safeKey = encodeURIComponent(filename.trim().toLowerCase().replace(/\./g, '_'));
+          await fetch(`${base}/blurays_covers/${safeKey}.json`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name: filename, dataUrl, updatedAt: new Date().toISOString() })
+          });
+        }
+      } catch (e) {}
     }
+
+    async function syncCoversFromCloud() {
+      const base = getFirebaseUrl();
+      let cloudSynced = 0;
+      if (base) {
+        try {
+          const res = await fetch(`${base}/blurays_covers.json`);
+          if (res.ok) {
+            const data = await res.json();
+            if (data && typeof data === 'object') {
+              for (const entry of Object.values(data)) {
+                if (entry && entry.name && entry.dataUrl) {
+                  const existing = await getCoverUrl(entry.name);
+                  if (!existing) {
+                    const imgRes = await fetch(entry.dataUrl);
+                    const blob = await imgRes.blob();
+                    await saveCoverBlob(entry.name, blob);
+                    cloudSynced++;
+                  }
+                }
+              }
+            }
+          }
+        } catch (e) {}
+      }
+      await updateCoverCountUI();
+      return cloudSynced;
+    }
+
+    // Event-Delegation für Kopieren-Button in Detailansicht
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest('.copy-search-btn');
+      if (!btn) return;
+      const text = btn.getAttribute('data-copy-title') || '';
+      if (text && navigator.clipboard) {
+        navigator.clipboard.writeText(text).then(() => showToast(`Kopiert: ${text}`)).catch(() => showToast(text));
+      }
+    });
+
+    // Bei jedem Neustart automatisch Tabelle und Bilder synchronisieren
+    async function bootApp() {
+      loadInitialMovies();
+      renderMovieList();
+      renderEmptyDesktopDetail();
+      await updateCoverCountUI();
+      updateStatusBadge(true, `${state.movies.length} Filme – Sync läuft...`);
+      await syncCoversFromCloud();
+      await syncAll();
+    }
+
+    bootApp();
   </script>
 </body>
 </html>
