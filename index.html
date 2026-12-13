@@ -197,4 +197,669 @@
         <div class="grid grid-cols-2 gap-2 pt-1 text-xs">
           <div class="bg-neutral-950 border border-neutral-800 rounded-xl p-2.5">
             <div class="text-[10px] text-neutral-500 uppercase">Filme im Cache</div>
-            <div id="settingsMovieCount" class="font-
+            <div id="settingsMovieCount" class="font-bold text-white mt-0.5">0</div>
+          </div>
+          <div class="bg-neutral-950 border border-neutral-800 rounded-xl p-2.5">
+            <div class="text-[10px] text-neutral-500 uppercase">Cover im Cache</div>
+            <div id="coverCacheStatus" class="font-bold text-white mt-0.5">0</div>
+          </div>
+        </div>
+        <div id="lastSyncInfo" class="text-[11px] text-neutral-400 pt-1">Letzter Cloud-Stand: unbekannt</div>
+      </div>
+
+      <div class="bg-neutral-900/70 border border-neutral-800 rounded-2xl p-4 space-y-2.5">
+        <div class="text-xs font-bold uppercase tracking-wider text-orange-400">2. Firebase Realtime Database URL</div>
+        <input type="url" id="cfgFirebaseUrl" placeholder="https://budget-app-fc080-default-rtdb.europe-west1.firebasedatabase.app" class="w-full px-3 py-2 rounded-xl bg-neutral-950 border border-neutral-700 text-white placeholder-neutral-500 focus:border-orange-500 outline-none text-xs font-mono" />
+      </div>
+
+      <div class="flex gap-3 pt-1">
+        <button type="button" id="reset-cache-btn" class="py-3 px-4 rounded-xl bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 text-neutral-300 font-semibold text-xs transition" title="Lokalen Bild-Cache neu aufbauen">Cache neu laden</button>
+        <button type="button" id="settings-save-btn" class="flex-1 py-3 px-4 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-semibold text-sm shadow-md transition">Speichern &amp; Sync</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+
+    const DEFAULT_FIREBASE_URL = 'https://budget-app-fc080-default-rtdb.europe-west1.firebasedatabase.app';
+
+    const CUSTOM_ICON_DATA_URL = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAYAAAD0eNT6AACI3UlEQVR4nO3dd5wcWXUv8N+5VdU9eZRHOee80iqnYTEYk41tMGByfCQTjDE2wQRjTOYRTTAsxkRjFvMWWBOsuIqruMphlcNIGk2e6a6697w/qq/UavV0mKCZ7j7fD/NZNNNdXVVdVffcdC4BYAghhBCipKiB3gEhhBBC3H8SAAghhBAlSAIAIYQQogRJACCEEEKUIAkAhBBCiBIkAYAQQghRgiQAEEIIIUqQBABCCCFECZIAQAghhChBEgAIIYQQJUgCACGEEKIESQAghBBClCAJAIQQQogSJAGAEEIIUYIkABBCCCFKkAQAQgghRAmSAEAIIYQoQRIACCGEECVIAgAhhBCiBEkAIIQQQpQgCQCEEEKIEiQBgBBCCFGCJAAQQgghSpAEAEIIIUQJkgBACCGEKEESAAghhBAlSAIAIYQQogRJACCEEEKUIAkAhBBCiBIkAYAQQghRgiQAEEIIIUqQBABCCCFECZIAQAghhChBEgAIIYQQJUgCACGEEKIESQAghBBClCAJAIQQQogSJAGAEEIIUYIkABBCCCFKkAQAQgghRAmSAEAIIYQoQRIACCGEECVIAgAhhBCiBEkAIIQQQpQgCQCEEEKIEiQBgBBCCFGCJAAQQgghSpAEAEIIIUQJkgBACCGEKEESAAghhBAlSAIAIYQQogRJACCEEEKUIAkAhBBCiBIkAYAQQghRgiQAEEIIIUqQBABCCCFECZIAQAghhChBEgAIIYQQJUgCACGEEKIESQAghBBClCAJAIQQQogSJAGAEEIIUYIkABBCCCFKkAQAQgghRAmSAEAIIYQoQRIACCGEECVIAgAhhBCiBEkAIIQQQpQgCQCEEEKIEiQBgBBCCFGCJAAQQgghSpAEAEIIIUQJkgBACCGEKEESAAghhBAlSAIAIYQQogRJACCEEEKUIAkAhBBCiBIkAYAQQghRgiQAEEIIIUqQBABCCCFECZIAQAghhChBEgAIIYQQJUgCACGEEKIESQAghBBClCAJAIQQQogSJAGAEEIIUYIkABBCCCFKkAQAQgghRAmSAEAIIYQoQRIACCGEECVIAgAhhBCiBEkAIIQQQpQgCQCEEEKIEiQBgBBCCFGCJAAQQgghSpAEAEIIIUQJkgBACCGEKEESAAghhBAlSAIAIYQQogRJACCEEEKUIAkAhBBCiBIkAYAQQghRgiQAEEIIIUqQBABCCCFECZIAQAghhChBEgAIIYQQJUgCACGEEKIESQAghBBClCAJAIQQQogSJAGAEEIIUYIkABBCCCFKkAQAQgghRAmSAEAIIYQoQRIACCGEECVIAgAhhBCiBEkAIIQQQpQgCQCEEEKIEiQBgBBCCFGCJAAQQgghSpAEAEIIIUQJkgBACCGEKEESAAghhBAlSAIAIYQQogRJACCEEEKUIAkAhBBCiBIkAYAQQghRgiQAEEIIIUqQBABCCCFECZIAQAghhChBEgAIIYQQJUgCACGEEKIESQAghBBClCAJAIQQQogSJAGAEEIIUYIkABBCCCFKkAQAQgghRAmSAEAIIYQoQRIACCGEECVIAgAhhBCiBEkAIIQQQpQgCQCEEEKIEiQBgBBCCFGCJAAQQgghSpAEAEIIIUQJkgBACCGEKEESAAghhBAlSAIAIYQQogRJACCEEEKUIAkAhBBCiBI06AKA6GcbcnrdpVcNul0XQghRgnItj3It3+4XKUWFEEKIEiQBgBBCCFGCJAAQQgghSpAEAEIIIUQJkgBACCGEKEEFHQDITAAhhBADqZDLoUG554NtqoQQQgjRG4OxXBuUAYAQQggh+pcEAEIIIUQJkgBACCGEKEEFHwAU8gAMIYQQhavQy59Bu/eDccCEEEIIka/BWp4N2gBACCGEEP2nKAKAQm+GEUIIUViKodwp/CMQQgghRN4GdQAwWPtNhBBCiFwM5nJsUAcA+SiG5hghhBCDX7GUN8VxFEIIIYTIy6APAAZz84kQQgjRncFefg36ACAfxdIsI4QQYnAqpnKmeI5ECCGEEDkriABgsDejCCGEEMkKodwqiAAgH8XUPCOEEGLwKLbypWCOphCiKSGEEKJQyquCCQDyUWxRmhBCiIFVjOVK8R2REEIIIbIqqAAgn2aVYozWhBBC3H85lCeF0vwPFFgAIIQQQoi+UXABgLQCCCGEuF+KtfYPFGAAIIQQQojeK8gAQFoBhBBC9Ldirv0DBRoACCGEEKJ3CjYAkFYAIYQQ/aXYa/9AAQcA+ZIgQAghRC5Kpbwo6KMs1KhLCCFEcSjkcqigA4B8lUpUJ4QQomdKqZwo+CPNN/oqpS9XCCFE7vItHwq59g8UQQAAFP6XIIQQorAUQ7lTFAFAvqQVQAghRLJSLBeK5oilK0AIIURPlFrTv1XSpaAEAUIIUdpKuRwoqiMvlqhMCCHE4FRM5UxRBQCAdAUIIYTITak2/VtFWfpJECCEECKTUi/8gSINAHpCggAhhCgN8rwPFe1Z6Em0JheFEEIUt54854ux9g8UcQAASBAghBDiDin871b0pZ0EAUIIIaTwv5eUdN2QIEAIIYqDPM/TK4mz0tMoTi4aIYQobD19jhd77R8okQAAkCBACCFKjRT+mZVU6SZBgBBClAYp/LMruZJNggAhhChuUvjnpiRLNQkChBCiOEnhnzsCwAO9EwMl9p5RPX7vuIdNH+6JEEKI3uhNBa0UC3+gRFsArN586dIaIIQQg4MU/j1T8qWYBAFCCFG4pPDvuZLuAkjWm+4AQLoEhBDifuptBazUC39AWgBu6+3FIK0BQghxf0jh3zekBSBFb1sCAGkNEEKI/tAXFS0p/O+QamuKvrg4pDVACCH6lhT+fU9aADKQ1gAhhBhYUvD3HwkAsuiLIACQQEAIIfLRVy2pUvh3TwKAHPRVEABIICCEEJn0ZReqFP6ZSQCQBwkEhBCif0jBf/9JAJCnvgwCAAkEhBClra8HTUvhnzsJAHqgr4MAS4IBIUQp6K+ZUlL450cCgF7or0AAkGBACFFc+nN6tBT8PSMBQB/oz0AAkGBACFGY+jsnihT8vSMBQB/p7yDAkmBACDGY3a9EaFL4954EAH3sfgUCySQoEEIMhIHIeioFf9+RAKCfDEQgkEoCAyFEXxgM6c2l4O97EgD0s8EQCAghRKGSgr//SABwn0ggIIQQuZOCv/9JAHCfSSAghBDdk4L//pEAYABJMCCEEFLoDxQJAAYBCQSEEKVICv6BJQHAICPBgBCimEmhP3hIADCISTAghCgGUugPThIAFBAJCIQQhUAK/MIgAUCBk6BACDGQpLAvXBIAFDEJDoQQfUEK+eIkAYAQQghRggY+wbMQQggh7jsJAIQQQogSJAGAEEIIUYIkABBCCCFKkAQAQgghRAmSAEAIIYQoQRIACCGEECVIAgAhhBCiBEkAIIQQQpQgCQCEEEKIEiQBgBBCCFGCJAAQQgghSpAEAEIIIUQJkgBACCGEKEESAAghhBAlSAIAIYQQogRJACCEEEKUIAkAhBBCiBIkAYAQQghRgiQAEEIIIUqQBABCCCFECZIAQAghhChBEgAIIYQQJUgCACGEEKIESQAghBBClCAJAIQQQogSJAGAEEIIUYIkABBCCCFKkAQAQgghRAmSAEAIIYQoQRIACCGEECVIAgAhhBCiBEkAIIQQQpQgCQCEEEKIEiQBgBBCCFGCJAAQQgghSpAEAEIIIUQJkgBACCGEKEESAAghhBAlSAIAIYQQogRJACCEEEKUIAkAhBBCiBIkAYAQQghRgiQAEEIIIUqQBABCCCFECZIAQAghhChBEgAIIYQQJUgCACGEEKIESQAghBBClCAJAIQQQogSJAGAEEIIUYIkABBCCCFKkAQAQgghRAmSAEAIIYQoQRIACCGEECVIAgAhhBCiBEkAIIQQQpQgCQCEEEKIEiQBgBBCCFGCJAAQQgghSpAEAEIIIUQJkgBACCGEKEESAAghhBAlSAIAIYQQogRJACCEEEKUIAkAhBBCiBIkAYAQQghRgiQAEEIIIUqQBABCCCFECZIAQAghhChBEgAIIYQQJUgCACGEEKIESQAghBBClCAJAIQQQogSJAGAEEIIUYIkABBCCCFKkAQAQgghRAmSAEAIIYQoQRIACCGEECVIAgAhhBCiBEkAIIQQQpQgCQCEEEKIEvT/ARUaghTdirNwAAAAAElFTkSuQmCC';
+
+    try {
+      const appleIcon = document.getElementById('apple-touch-icon');
+      const favIcon = document.getElementById('app-favicon');
+      if (appleIcon) appleIcon.href = CUSTOM_ICON_DATA_URL;
+      if (favIcon) favIcon.href = CUSTOM_ICON_DATA_URL;
+    } catch (e) {}
+
+    const STORAGE_MOVIES_KEY = 'bluray_app_movies_v2';
+    const STORAGE_META_KEY = 'bluray_app_meta_v2';
+    const STORAGE_CFG_KEY = 'bluray_app_cfg_v2';
+    const IDB_NAME = 'BluRayCoversDB_v2';
+    const IDB_STORE = 'covers';
+
+    let movies = [];
+    let selectedIndex = -1;
+    let searchQuery = '';
+    let isSyncing = false;
+    let objectUrlCache = new Map();
+
+    let appMeta = {
+      lastUpdated: '',
+      coverCount: 0
+    };
+
+    let appConfig = {
+      firebaseUrl: DEFAULT_FIREBASE_URL
+    };
+
+    function loadConfig() {
+      try {
+        const raw = localStorage.getItem(STORAGE_CFG_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed.firebaseUrl && parsed.firebaseUrl.trim()) {
+            appConfig.firebaseUrl = parsed.firebaseUrl.trim().replace(/\/+$/, '');
+          }
+        }
+      } catch (e) {}
+    }
+
+    function saveConfig() {
+      try {
+        localStorage.setItem(STORAGE_CFG_KEY, JSON.stringify(appConfig));
+      } catch (e) {}
+    }
+
+    function loadLocalMovies() {
+      try {
+        const rawMovies = localStorage.getItem(STORAGE_MOVIES_KEY);
+        if (rawMovies) {
+          movies = JSON.parse(rawMovies);
+        }
+        const rawMeta = localStorage.getItem(STORAGE_META_KEY);
+        if (rawMeta) {
+          appMeta = { ...appMeta, ...JSON.parse(rawMeta) };
+        }
+      } catch (e) {
+        movies = [];
+      }
+      sortMoviesAlphabetically();
+    }
+
+    function saveLocalMovies() {
+      try {
+        localStorage.setItem(STORAGE_MOVIES_KEY, JSON.stringify(movies));
+        localStorage.setItem(STORAGE_META_KEY, JSON.stringify(appMeta));
+      } catch (e) {}
+    }
+
+    function sortMoviesAlphabetically() {
+      movies.sort((a, b) => (a.t || '').localeCompare(b.t || '', 'de', { sensitivity: 'base', numeric: true }));
+    }
+
+    // --- INDEXEDDB FÜR OFFLINE-COVER-CACHE ---
+    function openCoverDB() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) {
+          reject(new Error('IndexedDB nicht verfügbar'));
+          return;
+        }
+        const req = indexedDB.open(IDB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(IDB_STORE)) {
+            db.createObjectStore(IDB_STORE);
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function getCoverRecord(filename) {
+      try {
+        const db = await openCoverDB();
+        return await new Promise((resolve) => {
+          const tx = db.transaction(IDB_STORE, 'readonly');
+          const req = tx.objectStore(IDB_STORE).get(filename.toLowerCase());
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => resolve(null);
+        });
+      } catch (e) {
+        return null;
+      }
+    }
+
+    async function setCoverRecord(filename, record) {
+      try {
+        const db = await openCoverDB();
+        await new Promise((resolve) => {
+          const tx = db.transaction(IDB_STORE, 'readwrite');
+          tx.objectStore(IDB_STORE).put(record, filename.toLowerCase());
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => resolve();
+        });
+      } catch (e) {}
+    }
+
+    async function deleteCoverRecord(filename) {
+      try {
+        const db = await openCoverDB();
+        await new Promise((resolve) => {
+          const tx = db.transaction(IDB_STORE, 'readwrite');
+          tx.objectStore(IDB_STORE).delete(filename.toLowerCase());
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => resolve();
+        });
+      } catch (e) {}
+    }
+
+    async function getAllCoverKeys() {
+      try {
+        const db = await openCoverDB();
+        return await new Promise((resolve) => {
+          const tx = db.transaction(IDB_STORE, 'readonly');
+          const req = tx.objectStore(IDB_STORE).getAllKeys();
+          req.onsuccess = () => resolve(req.result || []);
+          req.onerror = () => resolve([]);
+        });
+      } catch (e) {
+        return [];
+      }
+    }
+
+    async function clearAllCovers() {
+      try {
+        objectUrlCache.forEach((url) => URL.revokeObjectURL(url));
+        objectUrlCache.clear();
+        const db = await openCoverDB();
+        await new Promise((resolve) => {
+          const tx = db.transaction(IDB_STORE, 'readwrite');
+          tx.objectStore(IDB_STORE).clear();
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => resolve();
+        });
+      } catch (e) {}
+    }
+
+    async function updateCoverStatsUI() {
+      const keys = await getAllCoverKeys();
+      const el = document.getElementById('coverCacheStatus');
+      if (el) el.textContent = `${keys.length} Bilder`;
+      const mEl = document.getElementById('settingsMovieCount');
+      if (mEl) mEl.textContent = `${movies.length} Filme`;
+      const syncInfo = document.getElementById('lastSyncInfo');
+      if (syncInfo) {
+        syncInfo.textContent = appMeta.lastUpdated
+          ? `Letzter Excel-Stand: ${appMeta.lastUpdated}`
+          : 'Letzter Excel-Stand: noch nicht synchronisiert';
+      }
+    }
+
+    // --- DIFFERENZIELLER COVER-SYNC (MANIFEST + HASH) ---
+    async function syncCoversFromManifest(baseUrl) {
+      try {
+        const res = await fetch(`${baseUrl}/blurays_covers_manifest.json?t=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) return 0;
+        const manifest = await res.json();
+        if (!manifest || typeof manifest !== 'object') return 0;
+
+        const entries = Object.entries(manifest);
+        let updatedCount = 0;
+
+        for (const [safeKey, info] of entries) {
+          if (!info || !info.file) continue;
+
+          if (info.deleted) {
+            await deleteCoverRecord(info.file);
+            if (objectUrlCache.has(info.file.toLowerCase())) {
+              URL.revokeObjectURL(objectUrlCache.get(info.file.toLowerCase()));
+              objectUrlCache.delete(info.file.toLowerCase());
+            }
+            continue;
+          }
+
+          const existing = await getCoverRecord(info.file);
+          if (existing && existing.hash === info.hash && existing.dataUrl) {
+            continue;
+          }
+
+          try {
+            const dataRes = await fetch(`${baseUrl}/blurays_covers_data/${encodeURIComponent(safeKey)}.json?t=${Date.now()}`, { cache: 'no-store' });
+            if (!dataRes.ok) continue;
+            const payload = await dataRes.json();
+            if (payload && payload.dataUrl) {
+              await setCoverRecord(info.file, {
+                file: info.file,
+                hash: info.hash,
+                dataUrl: payload.dataUrl
+              });
+              if (objectUrlCache.has(info.file.toLowerCase())) {
+                URL.revokeObjectURL(objectUrlCache.get(info.file.toLowerCase()));
+                objectUrlCache.delete(info.file.toLowerCase());
+              }
+              updatedCount++;
+            }
+          } catch (e) {}
+        }
+
+        await updateCoverStatsUI();
+        return updatedCount;
+      } catch (e) {
+        return 0;
+      }
+    }
+
+    // --- CLOUD-SYNC (NUR-LESEN AUS FIREBASE) ---
+    async function syncWithFirebase(showFeedback = false) {
+      if (isSyncing) return;
+      const baseUrl = (appConfig.firebaseUrl || DEFAULT_FIREBASE_URL).replace(/\/+$/, '');
+      isSyncing = true;
+
+      const syncIcon = document.getElementById('sync-icon');
+      if (syncIcon) syncIcon.classList.add('animate-spin');
+      setStatus('orange', 'Lade Filmliste...');
+
+      try {
+        const res = await fetch(`${baseUrl}/blurays.json?t=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+
+        if (!data || !Array.isArray(data.movies)) {
+          throw new Error('Keine gültigen Filmdaten in Firebase');
+        }
+
+        movies = data.movies;
+        appMeta.lastUpdated = data.updatedAt || new Date().toLocaleString('de-CH');
+        sortMoviesAlphabetically();
+        saveLocalMovies();
+        renderMovieList();
+
+        setStatus('green', `${movies.length} Filme · Prüfe Cover...`);
+        const newCovers = await syncCoversFromManifest(baseUrl);
+
+        setStatus('green', `${movies.length} Filme synchronisiert`);
+        await updateCoverStatsUI();
+
+        if (selectedIndex >= 0 && selectedIndex < movies.length) {
+          renderMovieDetail(movies[selectedIndex]);
+        }
+
+        if (showFeedback) {
+          const msg = newCovers > 0
+            ? `${movies.length} Filme & ${newCovers} neue Cover geladen`
+            : `${movies.length} Filme aktuell`;
+          showToast(msg, 'success');
+        }
+      } catch (err) {
+        if (movies.length > 0) {
+          setStatus('orange', `Offline (${movies.length} Filme lokal)`);
+          if (showFeedback) showToast('Offline – lokale Daten aktiv', 'warning');
+        } else {
+          setStatus('red', 'Cloud-Abruf fehlgeschlagen');
+          if (showFeedback) showToast('Verbindung zu Firebase fehlgeschlagen', 'error');
+        }
+      } finally {
+        isSyncing = false;
+        if (syncIcon) syncIcon.classList.remove('animate-spin');
+      }
+    }
+
+    function setStatus(color, text) {
+      const dot = document.getElementById('cloud-status-dot');
+      const label = document.getElementById('cloud-status-text');
+      if (label) label.textContent = text;
+      if (!dot) return;
+      dot.className = 'w-2 h-2 rounded-full shrink-0';
+      if (color === 'green') dot.classList.add('bg-emerald-500');
+      else if (color === 'red') dot.classList.add('bg-red-500');
+      else dot.classList.add('bg-orange-500', 'animate-pulse');
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const toast = document.createElement('div');
+      const borderCol = type === 'success' ? 'border-emerald-500/60 text-emerald-300'
+        : type === 'error' ? 'border-red-500/60 text-red-300'
+        : 'border-orange-500/60 text-orange-200';
+      toast.className = `bg-neutral-900/95 ${borderCol} border px-4 py-2.5 rounded-2xl shadow-xl text-xs font-medium text-center transition-all duration-300`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 300);
+      }, 2800);
+    }
+
+    // --- SUCHE & FILTER ---
+    function getFilteredMovies() {
+      const q = searchQuery.trim().toLowerCase();
+      if (!q) return movies.map((m, idx) => ({ movie: m, originalIndex: idx }));
+      return movies
+        .map((m, idx) => ({ movie: m, originalIndex: idx }))
+        .filter(({ movie }) => (movie.t || '').toLowerCase().includes(q));
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderFormatBadges(movie) {
+      const badges = [];
+      if (movie.k4) badges.push('<span class="px-1.5 py-0.5 text-[10px] font-bold rounded bg-orange-500/20 text-orange-400 border border-orange-500/40">4K</span>');
+      if (movie.k2) badges.push('<span class="px-1.5 py-0.5 text-[10px] font-bold rounded bg-sky-500/20 text-sky-300 border border-sky-500/40">BD</span>');
+      if (movie.d3) badges.push('<span class="px-1.5 py-0.5 text-[10px] font-bold rounded bg-purple-500/20 text-purple-300 border border-purple-500/40">3D</span>');
+      if (movie.dvd) badges.push('<span class="px-1.5 py-0.5 text-[10px] font-bold rounded bg-neutral-800 text-neutral-300 border border-neutral-700">DVD</span>');
+      return badges.join('');
+    }
+
+    function renderMovieList() {
+      const container = document.getElementById('movieListContainer');
+      const countBadge = document.getElementById('movieCountBadge');
+      if (!container) return;
+
+      const filtered = getFilteredMovies();
+      if (countBadge) {
+        countBadge.textContent = searchQuery.trim()
+          ? `${filtered.length} / ${movies.length}`
+          : `${movies.length}`;
+      }
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="p-8 text-center text-sm text-neutral-500">
+            ${movies.length === 0 ? 'Noch keine Filme geladen. Tippe oben rechts auf Sync.' : 'Keine passenden Filme gefunden.'}
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(({ movie, originalIndex }) => {
+        const isSelected = originalIndex === selectedIndex;
+        const provClass = movie.prov ? 'row-provisorisch' : '';
+        const activeClass = isSelected ? 'bg-orange-500/15 border-l-4 border-l-orange-500' : 'hover:bg-neutral-900/70';
+
+        return `
+          <button type="button" data-idx="${originalIndex}" class="movie-row w-full text-left px-4 py-3 flex items-center justify-between gap-3 transition ${provClass} ${activeClass}">
+            <div class="min-w-0 flex-1">
+              <div class="movie-title text-sm font-medium text-neutral-100 truncate">${escapeHtml(movie.t)}</div>
+              ${movie.prov ? '<div class="text-[10px] font-semibold text-yellow-300 mt-0.5">Provisorisch (Bestellt)</div>' : ''}
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              ${renderFormatBadges(movie)}
+            </div>
+          </button>`;
+      }).join('');
+
+      container.querySelectorAll('.movie-row').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.getAttribute('data-idx'));
+          selectMovie(idx, true);
+        });
+      });
+    }
+
+    function selectMovie(index, openMobileModal = false, scrollToActive = false) {
+      if (index < 0 || index >= movies.length) return;
+      selectedIndex = index;
+      renderMovieList();
+      renderMovieDetail(movies[index]);
+
+      if (scrollToActive) {
+        const activeRow = document.querySelector(`.movie-row[data-idx="${index}"]`);
+        activeRow?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+
+      if (openMobileModal && window.innerWidth < 768 && window.innerHeight > window.innerWidth) {
+        document.getElementById('mobileDetailModal')?.classList.remove('hidden');
+      }
+    }
+
+    function navigateRelativeMovie(step) {
+      if (selectedIndex < 0) return;
+      const filtered = getFilteredMovies();
+      if (filtered.length === 0) return;
+
+      const posInFiltered = filtered.findIndex((item) => item.originalIndex === selectedIndex);
+      if (posInFiltered === -1) return;
+
+      const targetPos = posInFiltered + step;
+      if (targetPos < 0 || targetPos >= filtered.length) return;
+
+      selectMovie(filtered[targetPos].originalIndex, false, true);
+    }
+
+    function cleanTitleForSearch(rawTitle) {
+      return String(rawTitle || '')
+        .replace(/,\s*(Der|Die|Das|The|A|An|Le|La|Les)$/i, '')
+        .replace(/\s+-\s+\d+\s+-\s+/g, ' ')
+        .trim();
+    }
+
+    async function renderMovieDetail(movie) {
+      const desktopTarget = document.getElementById('desktopDetailContent');
+      const mobileTarget = document.getElementById('mobileDetailContent');
+
+      if (!movie) {
+        const emptyHtml = `
+          <div class="py-12 text-center text-neutral-500 text-sm">
+            Wähle links einen Film aus oder nutze oben <span class="text-orange-400 font-semibold">Zufall</span>.
+          </div>`;
+        if (desktopTarget) desktopTarget.innerHTML = emptyHtml;
+        if (mobileTarget) mobileTarget.innerHTML = emptyHtml;
+        return;
+      }
+
+      const filtered = getFilteredMovies();
+      const posInFiltered = filtered.findIndex((item) => item.originalIndex === selectedIndex);
+      const hasPrev = posInFiltered > 0;
+      const hasNext = posInFiltered !== -1 && posInFiltered < filtered.length - 1;
+
+      const searchName = encodeURIComponent(cleanTitleForSearch(movie.t));
+      const ofdbUrl = `https://www.ofdb.de/suchergebnis/?${searchName}`;
+      const tmdbUrl = `https://www.themoviedb.org/search?query=${searchName}`;
+
+      let coverSrc = '';
+      if (movie.img) {
+        const key = movie.img.toLowerCase();
+        if (objectUrlCache.has(key)) {
+          coverSrc = objectUrlCache.get(key);
+        } else {
+          const rec = await getCoverRecord(movie.img);
+          if (rec && rec.dataUrl) {
+            coverSrc = rec.dataUrl;
+          }
+        }
+      }
+
+      const html = `
+        <div class="space-y-4">
+          <div class="flex items-center justify-center gap-2 sm:gap-3">
+            <button
+              type="button"
+              data-nav="prev"
+              ${hasPrev ? '' : 'disabled'}
+              aria-label="Vorheriger Film"
+              title="Vorheriger Film"
+              class="shrink-0 w-10 h-10 rounded-full bg-neutral-900 hover:bg-orange-500 active:scale-95 text-neutral-200 hover:text-white border border-neutral-700 hover:border-orange-400 flex items-center justify-center shadow-md transition disabled:opacity-25 disabled:pointer-events-none"
+            >
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M15 19l-7-7 7-7"></path>
+              </svg>
+            </button>
+
+            <div class="flex-1 flex justify-center min-w-0">
+              ${coverSrc
+                ? `<img src="${coverSrc}" alt="${escapeHtml(movie.t)}" class="max-h-80 w-auto rounded-2xl border border-neutral-800 shadow-2xl object-contain bg-neutral-900" />`
+                : `<div class="w-48 h-72 rounded-2xl border border-neutral-800 bg-neutral-900 flex flex-col items-center justify-center text-neutral-500 p-4 text-center">
+                    <svg class="w-10 h-10 mb-2 text-neutral-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <rect x="3" y="3" width="18" height="18" rx="2" stroke-width="1.8"></rect>
+                      <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                      <path d="M21 15l-5-5L5 21" stroke-width="1.8"></path>
+                    </svg>
+                    <span class="text-xs">Kein Cover im Cache</span>
+                    ${movie.img ? `<span class="text-[10px] text-neutral-600 mt-1 break-all">${escapeHtml(movie.img)}</span>` : ''}
+                  </div>`
+              }
+            </div>
+
+            <button
+              type="button"
+              data-nav="next"
+              ${hasNext ? '' : 'disabled'}
+              aria-label="Nächster Film"
+              title="Nächster Film"
+              class="shrink-0 w-10 h-10 rounded-full bg-neutral-900 hover:bg-orange-500 active:scale-95 text-neutral-200 hover:text-white border border-neutral-700 hover:border-orange-400 flex items-center justify-center shadow-md transition disabled:opacity-25 disabled:pointer-events-none"
+            >
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 5l7 7-7 7"></path>
+              </svg>
+            </button>
+          </div>
+
+          <div class="text-center space-y-2">
+            <h2 class="text-lg font-bold text-white leading-snug">${escapeHtml(movie.t)}</h2>
+            <div class="flex items-center justify-center gap-1.5 flex-wrap">
+              ${renderFormatBadges(movie)}
+              ${movie.prov ? '<span class="px-2 py-0.5 text-[10px] font-bold rounded bg-yellow-400/20 text-yellow-300 border border-yellow-400/50">Provisorisch (Bestellt)</span>' : ''}
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5 pt-2">
+            <a href="${ofdbUrl}" target="_blank" rel="noopener noreferrer" class="py-2.5 px-3 rounded-xl bg-neutral-900 hover:bg-neutral-800 border border-neutral-700 text-center text-xs font-semibold text-orange-400 transition">
+              OFDb öffnen ↗
+            </a>
+            <a href="${tmdbUrl}" target="_blank" rel="noopener noreferrer" class="py-2.5 px-3 rounded-xl bg-neutral-900 hover:bg-neutral-800 border border-neutral-700 text-center text-xs font-semibold text-orange-400 transition">
+              TMDB öffnen ↗
+            </a>
+          </div>
+        </div>`;
+
+      [desktopTarget, mobileTarget].forEach((target) => {
+        if (!target) return;
+        target.innerHTML = html;
+        target.querySelector('[data-nav="prev"]')?.addEventListener('click', () => navigateRelativeMovie(-1));
+        target.querySelector('[data-nav="next"]')?.addEventListener('click', () => navigateRelativeMovie(1));
+      });
+    }
+
+    // --- EVENT LISTENER INITIALISIEREN ---
+    function initEvents() {
+      const searchInput = document.getElementById('searchInput');
+      const clearSearchBtn = document.getElementById('clearSearchBtn');
+
+      searchInput?.addEventListener('input', (e) => {
+        searchQuery = e.target.value;
+        if (clearSearchBtn) {
+          clearSearchBtn.classList.toggle('hidden', searchQuery.length === 0);
+        }
+        renderMovieList();
+        if (selectedIndex >= 0 && selectedIndex < movies.length) {
+          renderMovieDetail(movies[selectedIndex]);
+        }
+      });
+
+      clearSearchBtn?.addEventListener('click', () => {
+        searchQuery = '';
+        if (searchInput) searchInput.value = '';
+        clearSearchBtn.classList.add('hidden');
+        renderMovieList();
+        if (selectedIndex >= 0 && selectedIndex < movies.length) {
+          renderMovieDetail(movies[selectedIndex]);
+        }
+      });
+
+      document.getElementById('random-movie-btn')?.addEventListener('click', () => {
+        const pool = getFilteredMovies();
+        if (pool.length === 0) {
+          showToast('Keine Filme zur Auswahl vorhanden', 'warning');
+          return;
+        }
+        const pick = pool[Math.floor(Math.random() * pool.length)];
+        selectMovie(pick.originalIndex, true);
+        const activeRow = document.querySelector(`.movie-row[data-idx="${pick.originalIndex}"]`);
+        activeRow?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+
+      document.getElementById('sync-now-btn')?.addEventListener('click', () => {
+        syncWithFirebase(true);
+      });
+
+      const settingsModal = document.getElementById('settingsModal');
+      const openSettings = async () => {
+        const urlInput = document.getElementById('cfgFirebaseUrl');
+        if (urlInput) urlInput.value = appConfig.firebaseUrl || DEFAULT_FIREBASE_URL;
+        await updateCoverStatsUI();
+        settingsModal?.classList.remove('hidden');
+      };
+
+      document.getElementById('open-settings-btn')?.addEventListener('click', openSettings);
+      document.getElementById('status-setup-btn')?.addEventListener('click', openSettings);
+      document.getElementById('settings-close-x')?.addEventListener('click', () => {
+        settingsModal?.classList.add('hidden');
+      });
+
+      document.getElementById('settings-save-btn')?.addEventListener('click', () => {
+        const urlInput = document.getElementById('cfgFirebaseUrl');
+        const val = (urlInput?.value || '').trim().replace(/\/+$/, '');
+        appConfig.firebaseUrl = val || DEFAULT_FIREBASE_URL;
+        saveConfig();
+        settingsModal?.classList.add('hidden');
+        syncWithFirebase(true);
+      });
+
+      document.getElementById('reset-cache-btn')?.addEventListener('click', async () => {
+        await clearAllCovers();
+        await updateCoverStatsUI();
+        showToast('Cover-Cache geleert – lade neu...', 'info');
+        syncWithFirebase(true);
+      });
+
+      document.getElementById('closeMobileDetailBtn')?.addEventListener('click', () => {
+        document.getElementById('mobileDetailModal')?.classList.add('hidden');
+      });
+
+      document.getElementById('mobileDetailModal')?.addEventListener('click', (e) => {
+        if (e.target.id === 'mobileDetailModal') {
+          e.target.classList.add('hidden');
+        }
+      });
+
+      settingsModal?.addEventListener('click', (e) => {
+        if (e.target.id === 'settingsModal') {
+          settingsModal.classList.add('hidden');
+        }
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (document.activeElement && ['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+        if (settingsModal && !settingsModal.classList.contains('hidden')) return;
+        if (e.key === 'ArrowLeft') {
+          navigateRelativeMovie(-1);
+        } else if (e.key === 'ArrowRight') {
+          navigateRelativeMovie(1);
+        }
+      });
+    }
+
+    // --- START DER APP ---
+    (async function bootstrap() {
+      loadConfig();
+      loadLocalMovies();
+      initEvents();
+      renderMovieList();
+      renderMovieDetail(null);
+      await updateCoverStatsUI();
+      await syncWithFirebase(false);
+    })();
+  </script>
+</body>
+</html>
