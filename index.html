@@ -15,7 +15,6 @@
   <link rel="manifest" href="manifest.json" />
 
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
@@ -74,14 +73,12 @@
   <!-- Hauptcontainer: Hochformat max-w-lg, Querformat & Tablets/Desktop max-w-6xl -->
   <div class="flex-1 flex flex-col max-w-lg landscape:max-w-6xl md:max-w-6xl w-full mx-auto pb-8 bg-black relative z-10 transition-all">
 
-    <!-- HEADER (identischer Stil wie Budget App) -->
+    <!-- HEADER -->
     <header class="bg-neutral-950 text-white pt-5 pb-4 px-5 rounded-b-3xl shadow-lg border-b border-neutral-800 relative z-20">
       <div class="flex items-center justify-between gap-3">
         <div>
-          
           <h1 class="text-2xl font-bold tracking-tight flex items-center gap-2.5 text-white">
             <span class="w-8 h-8 rounded-xl bg-neutral-900 border border-orange-500/40 flex items-center justify-center text-orange-500 shadow-inner">
-              <!-- Disc Icon -->
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <circle cx="12" cy="12" r="9" stroke-width="2.2"></circle>
                 <circle cx="12" cy="12" r="2.5" stroke-width="2.2"></circle>
@@ -101,7 +98,7 @@
           </button>
 
           <!-- Sync Button -->
-          <button type="button" id="sync-now-btn" class="p-2.5 bg-neutral-900 hover:bg-neutral-800 rounded-xl transition border border-neutral-800 text-orange-400 flex items-center gap-1.5" title="Synchronisieren">
+          <button type="button" id="sync-now-btn" class="p-2.5 bg-neutral-900 hover:bg-neutral-800 rounded-xl transition border border-neutral-800 text-orange-400 flex items-center gap-1.5" title="Jetzt mit Cloud abgleichen">
             <svg id="sync-icon" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"></path>
             </svg>
@@ -109,7 +106,7 @@
           </button>
 
           <!-- Einstellungen Button -->
-          <button type="button" id="open-settings-btn" class="p-2.5 bg-neutral-900 hover:bg-neutral-800 rounded-xl transition border border-neutral-800 text-orange-400" title="OneDrive &amp; Sync Einstellungen">
+          <button type="button" id="open-settings-btn" class="p-2.5 bg-neutral-900 hover:bg-neutral-800 rounded-xl transition border border-neutral-800 text-orange-400" title="Cloud-Sync &amp; Cache Einstellungen">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
@@ -118,9 +115,8 @@
         </div>
       </div>
 
-      <!-- Statusleiste & Suchfeld (im Querformat nebeneinander für optimale Platzausnutzung) -->
+      <!-- Statusleiste & Suchfeld -->
       <div class="mt-3.5 flex flex-col landscape:flex-row md:flex-row landscape:items-center md:items-center gap-2.5">
-        <!-- Suchleiste -->
         <div class="relative flex-1">
           <svg class="w-4 h-4 text-neutral-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
@@ -143,14 +139,14 @@
         <div class="flex items-center justify-between text-[11px] bg-neutral-900 border border-neutral-800 px-3 py-2.5 rounded-xl text-neutral-300 landscape:w-72 md:w-72 shrink-0">
           <span class="flex items-center gap-1.5 truncate">
             <span id="cloud-status-dot" class="w-2 h-2 rounded-full bg-orange-500 shrink-0"></span>
-            <span id="cloud-status-text" class="truncate">348 Filme geladen</span>
+            <span id="cloud-status-text" class="truncate">Initialisiere...</span>
           </span>
-          <button type="button" id="status-setup-btn" class="underline font-semibold text-orange-400 hover:text-orange-300 shrink-0 ml-2">Quelle</button>
+          <button type="button" id="status-setup-btn" class="underline font-semibold text-orange-400 hover:text-orange-300 shrink-0 ml-2">Info</button>
         </div>
       </div>
     </header>
 
-    <!-- HAUPTBEREICH: Im Hochformat einspaltig, im Querformat 2-Spalten-Layout (Liste links, Details rechts) -->
+    <!-- HAUPTBEREICH -->
     <main class="px-4 mt-4 flex-1 grid grid-cols-1 landscape:grid-cols-12 md:grid-cols-12 gap-4 items-start">
 
       <!-- LINKE SPALTE: ALPHABETISCHE FILMLISTE -->
@@ -158,7 +154,7 @@
         <div class="px-4 py-3 bg-neutral-900/70 border-b border-neutral-800 flex items-center justify-between gap-2">
           <div class="flex items-center gap-2">
             <span class="text-xs font-bold uppercase tracking-wider text-orange-400">Filmliste (A–Z)</span>
-            <span id="movieCountBadge" class="text-[11px] font-semibold bg-neutral-900 border border-neutral-700 text-neutral-300 px-2 py-0.5 rounded-full">348</span>
+            <span id="movieCountBadge" class="text-[11px] font-semibold bg-neutral-900 border border-neutral-700 text-neutral-300 px-2 py-0.5 rounded-full">0</span>
           </div>
           <div class="flex items-center gap-1.5 text-[11px] text-neutral-400">
             <span class="inline-block w-2.5 h-2.5 rounded-sm bg-yellow-400/50 border border-yellow-400"></span>
@@ -191,11 +187,11 @@
     </div>
   </div>
 
-  <!-- MODAL: ONEDRIVE & CLOUD EINSTELLUNGEN -->
+  <!-- MODAL: CLOUD-SYNC & CACHE STATUS -->
   <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/85 flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-neutral-950 border border-neutral-800 rounded-t-3xl sm:rounded-3xl max-w-lg w-full p-6 shadow-2xl max-h-[92vh] overflow-y-auto space-y-5">
       <div class="flex items-center justify-between">
-        <h3 class="text-lg font-bold text-white">OneDrive &amp; Geräte-Sync</h3>
+        <h3 class="text-lg font-bold text-white">Cloud-Sync &amp; Offline-Cache</h3>
         <button type="button" id="settings-close-x" class="p-1.5 text-neutral-400 hover:text-white rounded-lg">
           <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
@@ -203,57 +199,36 @@
         </button>
       </div>
 
-      <!-- 1. OneDrive Excel-Datei (.xlsm) -->
-      <div class="bg-neutral-900/70 border border-neutral-800 rounded-2xl p-4 space-y-3">
-        <div class="text-xs font-bold uppercase tracking-wider text-orange-400">1. Excel-Datei (BluRay2.xlsm) von OneDrive</div>
-        <p class="text-xs text-neutral-400 leading-relaxed">
-          Für den <strong>automatischen Sync ohne Dateimanager</strong> trage unten einen OneDrive-Freigabelink ein (oder lege <code class="text-neutral-200">BluRay2.xlsm</code> neben die App). Alternativ kannst du die Datei jederzeit manuell auswählen.
-        </p>
-
-        <div class="flex flex-col sm:flex-row gap-2">
-          <label class="flex-1 cursor-pointer py-2.5 px-3.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-semibold text-xs text-center transition shadow-md">
-            <span>BluRay2.xlsm öffnen (OneDrive / Gerät)</span>
-            <input type="file" id="xlsmFileInput" accept=".xlsm,.xlsx,.xls" class="hidden" />
-          </label>
-        </div>
-
-        <div class="pt-1">
-          <label for="cfgOneDriveExcelUrl" class="block text-[11px] font-semibold text-neutral-300 mb-1">Optional: OneDrive-Link zur Excel-Datei</label>
-          <input type="url" id="cfgOneDriveExcelUrl" placeholder="https://1drv.ms/x/s!..." class="w-full px-3 py-2 rounded-xl bg-neutral-950 border border-neutral-700 text-white placeholder-neutral-500 focus:border-orange-500 outline-none text-xs font-mono" />
-        </div>
-      </div>
-
-      <!-- 2. OneDrive Bilder-Ordner -->
-      <div class="bg-neutral-900/70 border border-neutral-800 rounded-2xl p-4 space-y-3">
-        <div class="text-xs font-bold uppercase tracking-wider text-orange-400">2. Cover-Bilder (OneDrive Bilder-Ordner)</div>
-        <p class="text-xs text-neutral-400 leading-relaxed">
-          Wähle deinen OneDrive-Ordner <code class="text-neutral-200">Bluray\Bilder</code> aus (oder die Bilddateien darin). Die App verknüpft die Cover automatisch anhand des Dateinamens aus der Excel-Spalte <em>Bild</em>.
-        </p>
-
-        <div class="flex flex-col sm:flex-row gap-2">
-          <label class="flex-1 cursor-pointer py-2.5 px-3.5 rounded-xl bg-neutral-800 hover:bg-neutral-700 border border-neutral-700 text-orange-400 font-semibold text-xs text-center transition">
-            <span>Bilder-Ordner / Cover-Dateien verknüpfen</span>
-            <input type="file" id="coverFolderInput" webkitdirectory directory multiple accept="image/*" class="hidden" />
-          </label>
-          <label class="cursor-pointer py-2.5 px-3.5 rounded-xl bg-neutral-800 hover:bg-neutral-700 border border-neutral-700 text-neutral-200 font-semibold text-xs text-center transition">
-            <span>Einzelne Bilder</span>
-            <input type="file" id="coverFilesInput" multiple accept="image/*" class="hidden" />
-          </label>
-        </div>
-        <div id="coverCacheStatus" class="text-[11px] text-neutral-400">0 Cover lokal zwischengespeichert</div>
-      </div>
-
-      <!-- 3. Geräteübergreifende Synchronisation (Firebase, wie Budget App) -->
+      <!-- 1. Sync-Status -->
       <div class="bg-neutral-900/70 border border-neutral-800 rounded-2xl p-4 space-y-2.5">
-        <div class="text-xs font-bold uppercase tracking-wider text-orange-400">3. Multi-Device Cloud-Sync (Firebase)</div>
+        <div class="text-xs font-bold uppercase tracking-wider text-orange-400">1. Automatischer Abgleich (Nur-Lesen)</div>
         <p class="text-xs text-neutral-400 leading-relaxed">
-          Trage deine Firebase Realtime Database URL ein (dieselbe wie bei deiner Budget-App). So werden eingelesene Excel-Änderungen sofort auf allen deinen Geräten synchronisiert.
+          Die App gleicht sich bei jedem Start automatisch mit Firebase ab. Änderungen an <code class="text-neutral-200">BluRay2.xlsm</code> und am Cover-Ordner werden über dein lokales PC-Skript bereitgestellt und auf alle Geräte verteilt.
         </p>
-        <input type="url" id="cfgFirebaseUrl" placeholder="https://dein-projekt-default-rtdb.europe-west1.firebasedatabase.app" class="w-full px-3 py-2 rounded-xl bg-neutral-950 border border-neutral-700 text-white placeholder-neutral-500 focus:border-orange-500 outline-none text-xs font-mono" />
+        <div class="grid grid-cols-2 gap-2 pt-1 text-xs">
+          <div class="bg-neutral-950 border border-neutral-800 rounded-xl p-2.5">
+            <div class="text-[10px] text-neutral-500 uppercase">Filme im Cache</div>
+            <div id="settingsMovieCount" class="font-bold text-white mt-0.5">0</div>
+          </div>
+          <div class="bg-neutral-950 border border-neutral-800 rounded-xl p-2.5">
+            <div class="text-[10px] text-neutral-500 uppercase">Cover im Cache</div>
+            <div id="coverCacheStatus" class="font-bold text-white mt-0.5">0</div>
+          </div>
+        </div>
+        <div id="lastSyncInfo" class="text-[11px] text-neutral-400 pt-1">Letzter Cloud-Stand: unbekannt</div>
+      </div>
+
+      <!-- 2. Firebase Realtime Database URL -->
+      <div class="bg-neutral-900/70 border border-neutral-800 rounded-2xl p-4 space-y-2.5">
+        <div class="text-xs font-bold uppercase tracking-wider text-orange-400">2. Firebase Realtime Database URL</div>
+        <p class="text-xs text-neutral-400 leading-relaxed">
+          Bereits vorkonfiguriert für dein Projekt. Muss auf neuen Geräten nicht mehr eingerichtet werden.
+        </p>
+        <input type="url" id="cfgFirebaseUrl" placeholder="https://budget-app-fc080-default-rtdb.europe-west1.firebasedatabase.app" class="w-full px-3 py-2 rounded-xl bg-neutral-950 border border-neutral-700 text-white placeholder-neutral-500 focus:border-orange-500 outline-none text-xs font-mono" />
       </div>
 
       <div class="flex gap-3 pt-1">
-        <button type="button" id="settings-cancel-btn" class="flex-1 py-3 px-4 rounded-xl bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 text-neutral-300 font-semibold text-sm transition">Schliessen</button>
+        <button type="button" id="reset-cache-btn" class="py-3 px-4 rounded-xl bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 text-neutral-300 font-semibold text-xs transition" title="Lokalen Bild-Cache neu aufbauen">Cache neu laden</button>
         <button type="button" id="settings-save-btn" class="flex-1 py-3 px-4 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-semibold text-sm shadow-md transition">Speichern &amp; Sync</button>
       </div>
     </div>
@@ -264,8 +239,11 @@
       navigator.serviceWorker.register('./sw.js').catch(() => {});
     }
 
-    // --- DYNAMISCHES APP-ICON IM SCHWARZ-ORANGE-DESIGN (BLU-RAY DISC LOGO) ---
-    const CUSTOM_ICON_DATA_URL = 'data:image/png;base64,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';
+    // Standard-URL deiner Firebase Realtime Database (damit neue Geräte ohne Setup sofort synchronisieren)
+    const DEFAULT_FIREBASE_URL = 'https://budget-app-fc080-default-rtdb.europe-west1.firebasedatabase.app';
+
+    // --- DYNAMISCHES APP-ICON IM SCHWARZ-ORANGE-DESIGN ---
+    const CUSTOM_ICON_DATA_URL = 'data:image/png;base64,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';
     function generateAppIcons() {
       try {
         const appleIcon = document.getElementById('apple-touch-icon');
@@ -276,764 +254,5 @@
     }
     generateAppIcons();
 
-    // Initialdaten direkt aus deiner hochgeladenen BluRay2.xlsm (Tabelle DB)
-    const INITIAL_MOVIES = [{"t": "300", "k4": true, "k2": true, "d3": false, "dvd": false, "prov": false, "img": "300.jpg"}, {"t": "10 Cloverfield Lane", "k4": true, "k2": true, "d3": false, "dvd": false, "prov": false, "img": "10 Cloverfield Lane.jpg"}, {"t": "187 - Eine tödliche Zahl", "k4": true, "k2": false, "d3": false, "dvd": false, "prov": false, "img": "187 - Eine tödliche Zahl.jpg"}, {"t": "2001: Odyssee im Weltraum", "k4": true, "k2": true, "d3": false, "dvd": false, "prov": false, "img": "2001 - Odyssee im Weltraum.jpg"}, {"t": "6 Kummerbuben, Die", "k4": false, "k2": false, "d3": false, "dvd": true, "prov": false, "img": "Die 6 Kummerbuben.jpg"}, {"t": "A Quiet Place", "k4": true, "k2": true, "d3": false, "dvd": false, "prov": false, "img": "A Quiet Place.jpg"}, {"t": "A Quiet Place 2", "k4": true, "k2": true, "d3": false, "dvd": false, "prov": false, "img": "A Quiet Place 2.jpg"}, {"t": "Al Canto del Cucù - Wenn der Kuckuck ruft", "k4": false, "k2": false, "d3": false, "dvd": true, "prov": false, "img": "Al Canto del Cucù - Wenn der Kuckuck ruft.jpg"}, {"t": "Alien - Covenant", "k4": true, "k2": false, "d3": false, "dvd": false, "prov": false, "img": "Alien - Covenant.jpg"}, {"t": "American Gangster", "k4": true, "k2": true, "d3": false, "dvd": false, "prov": false, "img": "American Gangster.jpg"}, {"t": "American History X", "k4": false, "k2": false, "d3": false, "dvd": true, "prov": false, "img": "American History X.jpg"}, {"t": "American Psycho", "k4": false, "k2": false, "d3": false, "dvd": true, "prov": false, "img": "American Psycho.jpg"}, {"t": "American Psycho 2", "k4": false, "k2": false, "d3": false, "dvd": true, "prov": false, "img": "American Psycho 2.jpg"}, {"t": "Angel has Fallen", "k4": true, "k2": false, "d3": false, "dvd": false, "prov": false, "img": "Angel has Fallen.jpg"}, {"t": "Angel Heart", "k4": false, "k2": false, "d3": false, "dvd": true, "prov": false, "img": "Angel Heart.jpg"}, {"t": "Apocalypse Now / The Final Cut", "k4": true, "k2": true, "d3": false, "dvd": false, "prov": false, "img": "Apocalypse Now.jpg"}, {"t": "Avengers - 1, The", "k4": true, "k2": false, "d3": false, "dvd": false, "prov": false, "img": "Avengers - 1, The.jpg"}, {"t": "Avengers - 2 - Age of Ultron, The", "k4": true, "k2": false, "d3": false, "dvd": false, "prov": false, "img": "Avengers - 1, The.jpg"}, {"t": "Avengers - 3 - Infinity War, The", "k4": true, "k2": false, "d3": false, "dvd": false, "prov": false, "img": "Avengers - 1, The.jpg"}, {"t": "Avengers - 4 - Endgame, The", "k4": true, "k2": false, "d3": false, "dvd": false, "prov": false, "img": "Avengers - 1, The.jpg"}, {"t": "Bäckerei Zürrer", "k4": false, "k2": false, "d3": false, "dvd": true, "prov": false, "img": "Bäckerei Zürrer.jpg"}, {"t": "Bad Company", "k4": false, "k2": false, "d3": false, "dvd": true, "prov": false, "img": "Bad Company.jpg"}, {"t": "Batman v Superman: Dawn of Justice", "k4": true, "k2": true, "d3": false, "dvd": false, "prov": false, "img": "Batman v Superman - Dawn of Justice.jpg"}, {"t": "Battleship", "k4": true, "k2": false, "d3": false, "dvd": false, "prov": false, "img": "Battleship.jpg"}, {"t": "Benedetta", "k4": true, "k2": true, "d3": false, "dvd": false, "prov": false, "img": "Benedetta.jpg"}, {"t": "Black Hawk Down", "k4": false, "k2": false, "d3": false, "dvd": true, "prov": false, "img": "Black Hawk Down.jpg"}, {"t": "Black Phone 2", "k4": true, "k2": true, "d3": false, "dvd": false, "prov": false, "img": "Black Phone 2.jpg"}, {"t": "Blair Witch 2", "k4": false, "k2": false, "d3": false, "dvd": true, "prov": false, "img": "Blair Witch 2.jpg"}, {"t": "Blair Witch Project, The", "k4": false, "k2": false, "d3": false, "dvd": true, "prov": false, "img": "Blair Witch Project.jpg"}, {"t": "Blues Brothers, The", "k4": true, "k2": false, "d3": false, "dvd": false, "prov": false, "img": "Blues Brothers.jpg"}, {"t": "Boston", "k4": true, "k2": false, "d3": false, "dvd": false, "prov": false, "img": "Boston.jpg"}, {"t": "Brightburn-Son of Darkness", "k4": true, "k2": true, "d3": false, "dvd": false, "prov": false, "img": "BrightBurn - Son of Darkness.jpg"}, {"t": "Brot und Steine", "k4": false, "k2": false, "d3": false, "dvd": true, "prov": false, "img": "Brot und Steine.jpg"}, {"t": "Brücke am Kwai, Die", "k4": true, "k2": true, "d3": false, "dvd": false, "prov": false, "img": "Die Brücke am Kwai.jpg"}, {"t": "Cabin Fever", "k4": false, "k2": false, "d3": false, "dvd": true, "prov": false, "img": "Cabin Fever.jpg"}, {"t": "Cabin in the Woods, The", "k4": true, "k2": true, "d3": false, "dvd": false, "prov": false, "img": "The Cabin in the Woods.jpg"}, {"t": "Café Odeon", "k4": false, "k2": false, "d3": false, "dvd": true, "prov": false, "img": "Café Odeon.jpg"}, {"t": "Candyman", "k4": true, "k2": false, "d3": false, "dvd": false, "prov": false, "img": "Candyman.jpg"}, {"t": "Casino", "k4": true, "k2": true, "d3": false, "dvd": false, "prov": false, "img": "Casino.jpg"}, {"t": "Chinatown", "k4": true, "k2": true, "d3": false, "dvd": false, "prov": false, "img": "Chinatown.jpg"}, {"t": "Crawl", "k4": true, "k2": true, "d3": false, "dvd": false, "prov": false, "img": "Crawl.jpg"}, {"t": "Cry Macho", "k4": true, "k2": true, "d3": false, "dvd": false, "prov": false, "img": "Cry Macho.jpg"}, {"t": "Dällebach Kari", "k4": false, "k2": false, "d3": false, "dvd": true, "prov": false, "img": "Dällebach Kari.jpg"}, {"t": "Dark Knight Trilogy - 1 - Batman Begins", "k4": true, "k2": false, "d3": false, "dvd": false, "prov": false, "img": "Dark Knight Trilogy.jpg"}, {"t": "Dark Knight Trilogy - 2 - The Dark Knight, The", "k4": true, "k2": false, "d3": false, "dvd": false, "prov": false, "img": "Dark Knight Trilogy.jpg"}, {"t": "Dark Knight Trilogy - 3 - The Dark Knight Rises, The", "k4": true, "k2": false, "d3": false, "dvd": false, "prov": false, "img": "Dark Knight Trilogy.jpg"}, {"t": "De Grotzepuur", "k4": false, "k2": false, "d3": false, "dvd": true, "prov": false, "img": "De Grotzepuur.jpg"}, {"t": "Dead in Tombstone", "k4": false, "k2": false, "d3": false, "dvd": true, "prov": false, "img": "Dead in Tombstone.jpg"}, {"t": "Death Wish", "k4": true, "k2": false, "d3": false, "dvd": false, "prov": false, "img": "Death Wish.jpeg"}, {"t": "Deepwater Horizon", "k4": true, "k2": true, "d3": false, "dvd": false, "prov": false, "img": "Deepwater Horizon.jpg"}, {"t": "Demokrat Läppli", "k4": false, "k2": false, "d3": false, "dvd": true, "prov": false, "img": "Demokrat Läppli.jpg"}, {"t": "Denn sie wissen nicht, was sie tun", "k4": false, "k2": false, "d3": false, "dvd": true, "prov": false, "img": "Denn sie wissen nicht, was sie tun.jpg"}, {"t": "Desperado", "k4": false, "k2": false, "d3": false, "dvd": true, "prov": false, "img": "El Mariachi - Desperado.jpg"}, {"t": "Devils Curse, The", "k4": false, "k2": true, "d3": false, "dvd": false, "prov": false, "img": "Devils Curse, The.jpg"}, {"t": "District 9", "k4": false, "k2": true, "d3": false, "dvd": false, "prov": false, "img": ""}, {"t": "District 9", "k4": true, "k2": true, "d3": false, "dvd": false, "prov": false, "img": "District 9.jpg"}, {"t": "Do It", "k4": false, "k2": false, "d3": false, "dvd": true, "prov": false, "img": "Do It.jpg"}, {"t": "Donnie Darko", "k4": true, "k2": false, "d3": false, "dvd": false, "prov": false, "img": "Donnie Darko.jpg"}, {"t": "Dr. Seltsam oder Wie ich lernte, die Bombe zu lieben", "k4": true, "k2": false, "d3": false, "dvd": false, "prov": false, "img": "Dr. Seltsam oder Wie ich lernte, die Bombe zu lieben.jpg"}, {"t": "Dschungelbuch, Das", "k4": false, "k2": false, "d3": false, "dvd": true, "prov": false, "img": "Dschungelbuch.jpg"}, {"t": "Dune", "k4": true, "k2": false, "d3": false, "dvd": false, "prov": false, "img": "Dune.jpg"}, {"t": "Easy Rider", "k4": false, "k2": false, "d3": false, "dvd": true, "prov": false, "img": "Easy Rider.jpg"}, {"t": "Eat the Rich", "k4": false, "k2": true, "d3": false, "dvd": true, "prov": false, "img": "Eat the Rich.jpg"}, {"t": "Einer flog über das Kuckucksnest", "k4": false, "k2": false, "d3": false, "dvd": true, "prov": false, "img": "Einer flog über das Kuckucksnest.jpg"}, {"t": "El Mariachi", "k4": false, "k2": false, "d3": false, "dvd": true, "prov": false, "img": "El Mariachi - Desperado.jpg"}, {"t": "Eraserhead", "k4": true, "k2": true, "d3": false, "dvd": false, "prov": false, "img": "Eraserhead.jpg"}, {"t": "Erbarmungslos", "k4": true, "k2": true, "d3": false, "dvd": false, "prov": false, "img": "Erbarmungslos.jpg"}, {"t": "ES", "k4": true, "k2": true, "d3": false, "dvd": false, "prov": false, "img": "ES.jpg"}, {"t": "ES - Kapitel 2", "k4": true, "k2": true, "d3": false, "dvd": false, "prov": false, "img": "ES Kapitel 2.jpg"}, {"t": "Es Dach überem Chopf", "k4": false, "k2": false, "d3": false, "dvd": true, "prov": false, "img": "Es Dach überem Chopf.jpg"}, {"t": "Es war einmal in Amerika", "k4": false, "k2": false, "d3": false, "dvd": true, "prov": false, "img": "Es war einmal in Amerika.jpg"}, {"t": "Everything Everywhere All at Once", "k4": true, "k2": true, "d3": false, "dvd": false, "prov": false, "img": "Everything Everywhere All at Once.jpg"}, {"t": "Exorzist 2, Der", "k4": false, "k2": false, "d3": false, "dvd": true, "prov": false, "img": "Der Exorzist 2.jpg"}, {"t": "Exorzist, Der", "k4": false, "k2": false, "d3": false, "dvd": true, "prov": false, "img": "Der Exorzist.jpg"}, {"t": "Faculty - Trau keinem Lehrer", "k4": false, "k2": false, "d3": false, "dvd": true, "prov": false, "img": "Faculty - Trau keinem Lehrer.jpg"}, {"t": "Fall, Der", "k4": false, "k2": false, "d3": false, "dvd": true, "prov": false, "img": "Der Fall.jpg"}, {"t": "Fast & Furious - 1, The", "k4": true, "k2": false, "d3": false, "dvd": false, "prov": false, "img": "Fast & Furious.jpg"}, {"t": "Fast & Furious - 2 - 2 Fast 2 Furious", "k4": true, "k2": false, "d3": false, "dvd": false, "prov": false, "img": "Fast & Furious.jpg"}, {"t": "Fast & Furious - 3 - Tokyodrift, The", "k4": true, "k2": false, "d3": false, "dvd": false, "prov": false, "img": "Fast & Furious.jpg"}, {"t": "Fast & Furious - 4", "k4": true, "k2": false, "d3": false, "dvd": false, "prov": false, "img": "Fast & Furious.jpg"}, {"t": "Fast & Furious - 5", "k4": true, "k2": false, "d3": false, "dvd": false, "prov": false, "img": "Fast & Furious.jpg"}, {"t": "Fast & Furious - 6", "k4": true, "k2": false, "d3": false, "dvd": false, "prov": false, "img": "Fast & Furious.jpg"}, {"t": "Fast & Furious - 7", "k4": true, "k2": false, "d3": false, "dvd": false, "prov": false, "img": "Fast & Furious.jpg"}, {"t": "Fast & Furious - 8", "k4": true, "k2": false, "d3": false, "dvd": false, "prov": false, "img": "Fast & Furious.jpg"}, {"t": "Fast & Furious - Hobbs & Shaw", "k4": true, "k2": false, "d3": false, "dvd": false, "prov": false, "img": "Fast & Furious.jpg"}, {"t": "Feinde - Hostiles", "k4": true, "k2": true, "d3": false, "dvd": false, "prov": false, "img": "Feinde – Hostiles.jpg"}, {"t": "Fenster zum Hof , Das", "k4": false, "k2": false, "d3": false, "dvd": true, "prov": false, "img": "Das Fenster zum Hof.jpg"}, {"t": "Follow Me", "k4": true, "k2": false, "d3": false, "dvd": false, "prov": false, "img": "Follow Me.jpg"}, {"t": "Four Rooms", "k4": false, "k2": false, "d3": false, "dvd": true, "prov": false, "img": "Four Rooms.jpg"}, {"t": "Frau im Nebel, Die", "k4": true, "k2": true, "d3": false, "dvd": false, "prov": false, "img": "Die Frau im Nebel.jpg"}, {"t": "French Connection I", "k4": false, "k2": false, "d3": false, "dvd": true, "prov": false, "img": "French Connection.jpg"}, {"t": "French Connection II", "k4": false, "k2": false, "d3": false, "dvd": true, "prov": false, "img": "French Connection.jpg"}, {"t": "Friedhof der Kuscheltiere", "k4": true, "k2": true, "d3": false, "dvd": false, "prov": false, "img": "Friedhof der Kuscheltiere.jpg"}, {"t": "From Dusk Till Dawn", "k4": false, "k2": false, "d3": false, "dvd": true, "prov": false, "img": "From Dusk Till Dawn.jpg"}, {"t": "From Dusk Till Dawn 2 - Texas Blood Money", "k4": false, "k2": false, "d3": false, "dvd": true, "prov": false, "img": "From dusk till dawn 2.jpg"}, {"t": "From Dusk Till Dawn 3: The Hangman's Daughter", "k4": false, "k2": false, "d3": false, "dvd": true, "prov": false, "img": "From Dusk Till Dawn 3.jpg"}, {"t": "Full Metal Jacket", "k4": true, "k2": true, "d3": false, "dvd": false, "prov": false, "img": "Full Metal Jacket.jpg"}, {"t": "geheime Fenster, Das", "k4": false, "k2": false, "d3": false, "dvd": true, "prov": false, "img": "Das geheime Fenster.jpg"}, {"t": "Gentlemen, The", "k4": true, "k2": true, "d3": false, "dvd": false, "prov": false, "img": "The Gentlemen.jpg"}, {"t": "Get Out", "k4": true, "k2": true, "d3": false, "dvd": false, "prov": false, "img": "Get Out.jpg"}, {"t": "Ghost in the Shell", "k4": true, "k2": false, "d3": false, "dvd": false, "prov": false, "img": "Ghost in the Shell.jpg"}, {"t": "Ghost Town", "k4": false, "k2": true, "d3": false, "dvd": true, "prov": false, "img": "Ghost Town.jpg"}, {"t": "Giganten", "k4": false, "k2": false, "d3": false, "dvd": true, "prov": false, "img": "Giganten.jpg"}, {"t": "Gilberte de Courgenay", "k4": false, "k2": false, "d3": false, "dvd": true, "prov": false, "img": "Gilberte de Courgenay.jpg"}, {"t": "Gods of Egypt", "k4": true, "k2": false, "d3": false, "dvd": false, "prov": false, "img": "Gods of Egypt.jpg"}, {"t": "Godzilla", "k4": true, "k2": true, "d3": false, "dvd": false, "prov": false, "img": "Godzilla.jpg"}, {"t": "Godzilla II: King of the Monsters", "k4": true, "k2": true, "d3": false, "dvd": false, "prov": false, "img": "Godzilla II - King of the Monsters.jpg"}, {"t": "Godzilla vs. Kong", "k4": true, "k2": true, "d3": false, "dvd": false, "prov": false, "img": "Godzilla vs. Kong.jpg"}, {"t": "Godzilla x Kong: The New Empire", "k4": true, "k2": true, "d3": false, "dvd": false, "prov": false, "img": "Godzilla x Kong - The New Empire.jpg"}, {"t": "Gravity 3D", "k4": false, "k2": false, "d3": true, "dvd": false, "prov": false, "img": "Gravity 3D.jpg"}, {"t": "Great Wall, The", "k4": true, "k2": true, "d3": false, "dvd": false, "prov": false, "img": "Great Wall, The.jpg"}, {"t": "H6 - Tagebuch eines Serienkillers", "k4": false, "k2": false, "d3": false, "dvd": true, "prov": false, "img": "H6 - Tagebuch eines Serienkillers.jpg"}, {"t": "Hans Zimmer - Live in Prague", "k4": false, "k2": true, "d3": false, "dvd": false, "prov": false, "img": "Hans Zimmer - Live in Prague.jpg"}, {"t": "Hard Powder", "k4": true, "k2": false, "d3": false, "dvd": false, "prov": false, "img": "Hard Powder.jpg"}, {"t": "Harry Potter - 1 - und der Stein der Weisen", "k4": true, "k2": false, "d3": false, "dvd": false, "prov": false, "img": "Wizarding World.jpg"}, {"t": "Harry Potter - 2 - und die Kammer des Schreckens", "k4": true, "k2": false, "d3": false, "dvd": false, "prov": false, "img": "Wizarding World.jpg"}, {"t": "Harry Potter - 3 - und der Gefangene von Askaban", "k4": true, "k2": false, "d3": false, "dvd": false, "prov": false, "img": "Wizarding World.jpg"}, {"t": "Harry Potter - 4 - und der Feuerkelch", "k4": true, "k2": false, "d3": false, "dvd": false, "prov": false, "img": "Wizarding World.jpg"}, {"t": "Harry Potter - 5 - und der Orden des Pönix", "k4": true, "k2": false, "d3": false, "dvd": false, "prov": false, "img": "Wizarding World.jpg"}, {"t": "Harry Potter - 6 - und der Halbblutprinz", "k4": true, "k2": false, "d3": false, "dvd": false, "prov": false, "img": "Wizarding World.jpg"}, {"t": "Harry Potter - 7 - und die Heiligtümer des Todes 1", "k4": true, "k2": false, "d3": false, "dvd": false, "prov": false, "img": "Wizarding World.jpg"}, {"t": "Harry Potter - 8 - und die Heiligtümer des Todes 2", "k4": true, "k2": false, "d3": false, "dvd": false, "prov": false, "img": "Wizarding World.jpg"}, {"t": "Hateful 8, The", "k4": false, "k2": false, "d3": false, "dvd": true, "prov": false, "img": "The Hateful 8.jpg"}, {"t": "HD-Soldat Läppli", "k4": false, "k2": false, "d3": false, "dvd": true, "prov": false, "img": "HD-Soldat Läppli.jpg"}, {"t": "Heat", "k4": true, "k2": true, "d3": false, "dvd": false, "prov": false, "img": "Heat.jpg"}, {"t": "Herr der Ringe, Der - 1 - Die Gefährten", "k4": true, "k2": true, "d3": false, "dvd": false, "prov": false, "img": "Der Herr der Ringe.jpg"}, {"t": "Herr der Ringe, Der - 2 - Die zwei Türme", "k4": true, "k2": true, "d3": false, "dvd": false, "prov": false, "img": "Der Herr der Ringe.jpg"}, {"t": "Herr der Ringe, Der - 3 - Die Rückkehr des Königs", "k4": true, "k2": true, "d3": false, "dvd": false, "prov": false, "img": "Der Herr der Ringe.jpg"}, {"t": "High Tension", "k4": true, "k2": true, "d3": false, "dvd": false, "prov": false, "img": "High Tension.jpg"}, {"t": "Hinter den sieben Gleisen", "k4": false, "k2": false, "d3": false, "dvd": true, "prov": false, "img": "Hinter den sieben Gleisen.jpg"}, {"t": "Hobbit, Der - 1 - Eine unerwartete Reise", "k4": true, "k2": false, "d3": false, "dvd": false, "prov": false, "img": "Der Hobbit.jpg"}, {"t": "Hobbit, Der - 2 - Smaugs Einöde", "k4": true, "k2": false, "d3": false, "dvd": false, "prov": false, "img": "Der Hobbit.jpg"}, {"t": "Hobbit, Der - 3 - Die Schlacht der fünf Heere", "k4": true, "k2": false, "d3": false, "dvd": false, "prov": false, "img": "Der Hobbit.jpg"}, {"t": "Hostel", "k4": false, "k2": false, "d3": false, "dvd": true, "prov": false, "img": "HOSTEL.jpg"}, {"t": "Hostel 2", "k4": false, "k2": false, "d3": false, "dvd": true, "prov": false, "img": "Hostel 2.jpg"}, {"t": "Ice Road, The", "k4": true, "k2": false, "d3": false, "dvd": false, "prov": false, "img": "Ice Road, The.jpg"}, {"t": "Identität", "k4": false, "k2": false, "d3": false, "dvd": true, "prov": false, "img": "Identität.jpg"}, {"t": "Im Westen nichts Neues", "k4": true, "k2": true, "d3": false, "dvd": false, "prov": false, "img": "Im Westen nichts Neues.jpg"}, {"t": "In the Line of Fire - Die zweite Chance", "k4": true, "k2": false, "d3": false, "dvd": false, "prov": false, "img": "In the Line of Fire - Die zweite Chance.jpg"}, {"t": "Inception", "k4": true, "k2": true, "d3": false, "dvd": false, "prov": false, "img": "Inception.jpg"}, {"t": "Ironman", "k4": true, "k2": false, "d3": false, "dvd": false, "prov": false, "img": "Ironman.jpg"}, {"t": "Ironman 2", "k4": true, "k2": false, "d3": false, "dvd": false, "prov": false, "img": "Ironman.jpg"}, {"t": "Ironman 3", "k4": true, "k2": false, "d3": false, "dvd": false, "prov": false, "img": "Ironman.jpg"}, {"t": "Jackie Brown", "k4": false, "k2": false, "d3": false, "dvd": true, "prov": false, "img": "Jackie Brown.jpg"}, {"t": "John Carpenter's THE THING", "k4": true, "k2": true, "d3": false, "dvd": false, "prov": false, "img": "John Carpenter's THE THING.jpg"}, {"t": "John Wick", "k4": true, "k2": false, "d3": false, "dvd": false, "prov": false, "img": "John Wick 1.jpg"}, {"t": "John Wick 2", "k4": true, "k2": false, "d3": false, "dvd": false, "prov": false, "img": "John Wick 2.jpg"}, {"t": "John Wick 3", "k4": true, "k2": false, "d3": false, "dvd": false, "prov": false, "img": "John Wick 3.jpg"}, {"t": "John Williams - Live in Vienna", "k4": false, "k2": true, "d3": false, "dvd": false, "prov": false, "img": "John Williams - Live in Vienna.jpg"}, {"t": "Jojo Rabbit", "k4": true, "k2": true, "d3": false, "dvd": false, "prov": false, "img": "Jojo Rabbit.jpg"}, {"t": "Joker", "k4": true, "k2": true, "d3": false, "dvd": false, "prov": false, "img": "Joker.jpg"}, {"t": "Jolt", "k4": true, "k2": false, "d3": false, "dvd": false, "prov": false, "img": "Jolt.jpg"}, {"t": "Jurassic World Ultimate Collection - 1 - Jurassic Park", "k4": true, "k2": false, "d3": false, "dvd": false, "prov": false, "img": "Jurassic World Ultimate Collection.jpg"}, {"t": "Jurassic World Ultimate Collection - 2 - Jurassic Park - Die vergessene Welt", "k4": true, "k2": false, "d3": false, "dvd": false, "prov": false, "img": "Jurassic World Ultimate Collection.jpg"}, {"t": "Jurassic World Ultimate Collection - 3 - Jurassic Park III", "k4": true, "k2": false, "d3": false, "dvd": false, "prov": false, "img": "Jurassic World Ultimate Collection.jpg"}, {"t": "Jurassic World Ultimate Collection - 4 - Jurassic World", "k4": true, "k2": false, "d3": false, "dvd": false, "prov": false, "img": "Jurassic World Ultimate Collection.jpg"}, {"t": "Jurassic World Ultimate Collection - 5 - Jurassic World - Das gefallene Königreich", "k4": true, "k2": false, "d3": false, "dvd": false, "prov": false, "img": "Jurassic World Ultimate Collection.jpg"}, {"t": "Jurassic World Ultimate Collection - 6 - Jurassic World - Ein neues Zeitalter", "k4": true, "k2": false, "d3": false, "dvd": false, "prov": false, "img": "Jurassic World Ultimate Collection.jpg"}, {"t": "Justice League", "k4": true, "k2": true, "d3": false, "dvd": false, "prov": false, "img": "Justice League.jpg"}, {"t": "Kannibalinnen im Avocado-Dschungel des Todes", "k4": false, "k2": true, "d3": false, "dvd": false, "prov": false, "img": "Kannibalinnen im Avocado-Dschungel des Todes.jpg"}, {"t": "King Kong", "k4": false, "k2": true, "d3": false, "dvd": false, "prov": false, "img": "King Kong.jpg"}, {"t": "King's Man - 3 - The Beginning, The", "k4": true, "k2": true, "d3": false, "dvd": false, "prov": false, "img": "The King's Man - The Beginning.jpg"}, {"t": "Kingsman - 1 - The Secret Service", "k4": true, "k2": true, "d3": false, "dvd": false, "prov": false, "img": "Kingsman - The Secret Service.jpg"}, {"t": "Kingsman - 2 - The Golden Circle", "k4": true, "k2": true, "d3": false, "dvd": false, "prov": false, "img": "Kingsman - The Golden Circle.jpg"}, {"t": "kleine Niederdorfoper, Die", "k4": false, "k2": false, "d3": false, "dvd": true, "prov": false, "img": "Die kleine Niederdorfoper.jpg"}, {"t": "Knives Out", "k4": true, "k2": false, "d3": false, "dvd": false, "prov": false, "img": "Knives Out – Mord ist Familiensache.jpg"}, {"t": "Knock at the Cabin", "k4": true, "k2": false, "d3": false, "dvd": false, "prov": false, "img": "Knock at the Cabin.jpg"}, {"t": "Kong: Skull Island", "k4": true, "k2": true, "d3": false, "dvd": false, "prov": false, "img": "Kong - Skull Island.jpg"}, {"t": "Last Night in Soho", "k4": true, "k2": false, "d3": false, "dvd": false, "prov": false, "img": "Last Night in Soho.jpg"}, {"t": "Lawrence von Arabien", "k4": true, "k2": true, "d3": false, "dvd": false, "prov": false, "img": "Lawrence von Arabien.jpg"}, {"t": "Leichen pflastern seinen Weg", "k4": true, "k2": false, "d3": false, "dvd": false, "prov": false, "img": "Leichen pflastern seinen Weg.jpg"}, {"t": "Leon - Der Profi", "k4": false, "k2": false, "d3": false, "dvd": true, "prov": false, "img": "Leon - Der Profi.jpeg"}, {"t": "Leuchtturm, Der", "k4": false, "k2": true, "d3": false, "dvd": false, "prov": false, "img": "Der Leuchtturm.jpg"}, {"t": "Life", "k4": true, "k2": false, "d3": false, "dvd": false, "prov": false, "img": "Life.jpg"}, {"t": "Limbo", "k4": true, "k2": false, "d3": false, "dvd": false, "prov": false, "img": "Limbo.jpg"}, {"t": "London has Fallen", "k4": true, "k2": false, "d3": false, "dvd": false, "prov": false, "img": "Angel has Fallen.jpg"}, {"t": "Lost City, The", "k4": true, "k2": true, "d3": false, "dvd": false, "prov": false, "img": "The Lost City.jpg"}, {"t": "Lucy", "k4": true, "k2": false, "d3": false, "dvd": false, "prov": false, "img": "Lucy.jpg"}, {"t": "Mad Max 1 - Mad Max", "k4": true, "k2": false, "d3": false, "dvd": false, "prov": false, "img": "Mad Max 1-5.jpg"}, {"t": "Mad Max 2 - Der Vollstrecker", "k4": true, "k2": false, "d3": false, "dvd": false, "prov": false, "img": "Mad Max 1-5.jpg"}, {"t": "Mad Max 3 - Jenseits der Donnerkuppel", "k4": true, "k2": false, "d3": false, "dvd": false, "prov": false, "img": "Mad Max 1-5.jpg"}, {"t": "Mad Max 4 - Fury Road", "k4": true, "k2": false, "d3": false, "dvd": false, "prov": false, "img": "Mad Max 1-5.jpg"}, {"t": "Mad Max 5 - Furiosa: A Mad Max Saga", "k4": true, "k2": false, "d3": false, "dvd": false, "prov": false, "img": "Mad Max 1-5.jpg"}, {"t": "Mad Mission 1 - Knochenbrecher und Kanonen", "k4": false, "k2": false, "d3": false, "dvd": true, "prov": false, "img": "Mad Mission.jpg"}, {"t": "Mad Mission 2 - Heißes Pflaster der Unterwelt", "k4": false, "k2": false, "d3": false, "dvd": true, "prov": false, "img": "Mad Mission.jpg"}, {"t": "Mad Mission 3 - Unser Mann von Bond Street", "k4": false, "k2": false, "d3": false, "dvd": true, "prov": false, "img": "Mad Mission.jpg"}, {"t": "Mad Mission 4 - Man stirbt nicht zweimal", "k4": false, "k2": false, "d3": false, "dvd": true, "prov": false, "img": "Mad Mission.jpg"}, {"t": "Mad Mission 5 - Die Terrakotta Krieger", "k4": false, "k2": false, "d3": false, "dvd": true, "prov": false, "img": "Mad Mission.jpg"}, {"t": "MadS – Im Rausch der Nacht", "k4": true, "k2": true, "d3": false, "dvd": false, "prov": false, "img": "MadS.jpg"}, {"t": "Malignant", "k4": true, "k2": true, "d3": false, "dvd": false, "prov": false, "img": "Malignant.jpg"}, {"t": "Man Who Killed Hitler and Then The Bigfoot,The", "k4": true, "k2": true, "d3": false, "dvd": true, "prov": false, "img": "The Man Who Killed Hitler and Then The Bigfoot.jpg"}, {"t": "Matrix - 1", "k4": true, "k2": true, "d3": false, "dvd": false, "prov": false, "img": "Matrix.jpg"}, {"t": "Matrix - 2 - Reloaded", "k4": true, "k2": true, "d3": false, "dvd": false, "prov": false, "img": "Matrix.jpg"}, {"t": "Matrix - 3 - Revolutions", "k4": true, "k2": true, "d3": false, "dvd": false, "prov": false, "img": "Matrix.jpg"}, {"t": "Matrix - 4 - Resurrections", "k4": true, "k2": true, "d3": false, "dvd": false, "prov": false, "img": "Matrix.jpg"}, {"t": "MEG 3D", "k4": false, "k2": false, "d3": true, "dvd": false, "prov": false, "img": "MEG 3D.jpg"}, {"t": "Midsommar", "k4": true, "k2": true, "d3": false, "dvd": false, "prov": false, "img": "Midsommar.jpg"}, {"t": "Mission: Impossible - Fallout", "k4": true, "k2": false, "d3": false, "dvd": false, "prov": false, "img": "Mission Impossible - Fallout.jpg"}, {"t": "Mississippi Burning", "k4": false, "k2": false, "d3": false, "dvd": true, "prov": false, "img": "Mississippi Burning.jpg"}, {"t": "Mojin - The Lost Legend", "k4": false, "k2": false, "d3": true, "dvd": false, "prov": false, "img": "Mojin - The Lost Legend.jpg"}, {"t": "Monkey Man", "k4": true, "k2": false, "d3": false, "dvd": false, "prov": false, "img": "Monkey Man.jpg"}, {"t": "Morbius", "k4": true, "k2": true, "d3": false, "dvd": false, "prov": false, "img": "Morbius.jpg"}, {"t": "Morgan", "k4": true, "k2": false, "d3": false, "dvd": false, "prov": false, "img": "Morgan.jpg"}, {"t": "Mortal Engines", "k4": true, "k2": true, "d3": false, "dvd": false, "prov": false, "img": "Mortal Engines.jpg"}, {"t": "Mulholland Drive - Straße der Finsternis", "k4": false, "k2": false, "d3": false, "dvd": true, "prov": false, "img": "Mulholland Drive - Straße der Finsternis.jpg"}, {"t": "Mumie, Die - 1", "k4": true, "k2": true, "d3": false, "dvd": false, "prov": false, "img": "Mumie, Die.jpg"}, {"t": "Mumie, Die - 2", "k4": true, "k2": true, "d3": false, "dvd": false, "prov": false, "img": "Mumie, Die.jpg"}, {"t": "Mumie, Die - 3", "k4": true, "k2": true, "d3": false, "dvd": false, "prov": false, "img": "Mumie, Die.jpg"}, {"t": "My Bloody Valentine", "k4": false, "k2": true, "d3": true, "dvd": false, "prov": false, "img": "My Bloody Valentine.jpg"}, {"t": "Name der Rose, Der", "k4": true, "k2": true, "d3": false, "dvd": false, "prov": false, "img": "Der Name der Rose.jpg"}, {"t": "Natural Born Killers", "k4": false, "k2": false, "d3": false, "dvd": true, "prov": false, "img": "Natural Born Killers.jpg"}, {"t": "New Mutants, The", "k4": true, "k2": true, "d3": false, "dvd": false, "prov": false, "img": "The New Mutants.jpg"}, {"t": "Nightmare Alley", "k4": false, "k2": true, "d3": false, "dvd": false, "prov": false, "img": "Nightmare Alley.jpg"}, {"t": "Nope", "k4": true, "k2": false, "d3": false, "dvd": false, "prov": false, "img": "NOPE.jpg"}, {"t": "Northman, The - Stelle Dich Deinem Schicksal", "k4": true, "k2": false, "d3": false, "dvd": false, "prov": false, "img": "The Northman - Stelle Dich Deinem Schicksal.jpg"}, {"t": "Nosferatu", "k4": true, "k2": false, "d3": false, "dvd": false, "prov": false, "img": "Nosferatu.jpg"}, {"t": "Nun I, The", "k4": true, "k2": true, "d3": false, "dvd": false, "prov": false, "img": "The Nun.jpg"}, {"t": "Nun II, The", "k4": true, "k2": true, "d3": false, "dvd": false, "prov": false, "img": "The Nun II.jpg"}, {"t": "Nun, The", "k4": false, "k2": false, "d3": false, "dvd": true, "prov": false, "img": "The Nun Esp.jpg"}, {"t": "O Brother, where art thou?", "k4": false, "k2": false, "d3": false, "dvd": true, "prov": false, "img": "O Brother, where art thou.jpg"}, {"t": "Oberstadtgass", "k4": false, "k2": false, "d3": false, "dvd": true, "prov": false, "img": "Oberstadtgass.jpg"}, {"t": "Olympus has Fallen - Die Welt in Gefahr", "k4": true, "k2": false, "d3": false, "dvd": false, "prov": false, "img": "Angel has Fallen.jpg"}, {"t": "Omen I", "k4": false, "k2": false, "d3": false, "dvd": true, "prov": false, "img": "omen trilogie.jpg"}, {"t": "Omen II - Damien", "k4": false, "k2": true, "d3": false, "dvd": false, "prov": false, "img": "Omen II - Damien.jpg"}, {"t": "Omen II - Damien", "k4": false, "k2": false, "d3": false, "dvd": true, "prov": false, "img": "omen trilogie.jpg"}, {"t": "Omen III - Barbaras Baby", "k4": false, "k2": true, "d3": false, "dvd": false, "prov": false, "img": "Omen III - Barbaras Baby.jpg"}, {"t": "Omen III - Barbaras Baby", "k4": false, "k2": false, "d3": false, "dvd": true, "prov": false, "img": "omen trilogie.jpg"}, {"t": "Operation Nussknacker 2 3D - Voll auf die Nüsse", "k4": false, "k2": true, "d3": true, "dvd": false, "prov": false, "img": "Operation Nussknacker 2 3D - Voll auf die Nüsse.jpg"}, {"t": "Oppenheimer", "k4": true, "k2": true, "d3": false, "dvd": false, "prov": false, "img": "Oppenheimer.jpg"}, {"t": "Pacific Rim", "k4": true, "k2": true, "d3": false, "dvd": false, "prov": false, "img": "Pacific Rim.jpg"}, {"t": "Papillon", "k4": false, "k2": false, "d3": false, "dvd": true, "prov": false, "img": "Papillon.jpg"}, {"t": "Paranormal Film Box 2 - Bewegungslos - Static", "k4": false, "k2": false, "d3": false, "dvd": true, "prov": false, "img": "Paranormal-Film-Box 2.jpg"}, {"t": "Paranormal Film Box 2 - Eingemauert", "k4": false, "k2": false, "d3": false, "dvd": true, "prov": false, "img": "Paranormal-Film-Box 2.jpg"}, {"t": "Paranormal Film Box 2 - Into The Dark", "k4": false, "k2": false, "d3": false, "dvd": true, "prov": false, "img": "Paranormal-Film-Box 2.jpg"}, {"t": "Parasite", "k4": true, "k2": true, "d3": false, "dvd": false, "prov": false, "img": "Parasite.jpg"}, {"t": "Passion Christi, Die", "k4": false, "k2": false, "d3": false, "dvd": true, "prov": false, "img": "Passion Christi.jpg"}, {"t": "Pate 1, Der", "k4": true, "k2": true, "d3": false, "dvd": false, "prov": false, "img": "Pate, Der.jpg"}, {"t": "Pate 2, Der", "k4": true, "k2": true, "d3": false, "dvd": false, "prov": false, "img": "Pate, Der.jpg"}, {"t": "Pate 3, Der", "k4": true, "k2": true, "d3": false, "dvd": false, "prov": false, "img": "Pate, Der.jpg"}, {"t": "Pathfinder - Gefährte des Kriegers", "k4": false, "k2": true, "d3": false, "dvd": false, "prov": false, "img": "Pathfinder - Gefährte des Kriegers.jpg"}, {"t": "Perdita Durango", "k4": true, "k2": true, "d3": false, "dvd": false, "prov": false, "img": "PERDITA DURANGO.jpg"}, {"t": "Phantastische Tierwesen - 1 - und wo sie zu finden sind", "k4": true, "k2": false, "d3": false, "dvd": false, "prov": false, "img": "Wizarding World.jpg"}, {"t": "Phantastische Tierwesen - 2 - Grindelwalds Versprechen", "k4": true, "k2": false, "d3": false, "dvd": false, "prov": false, "img": "Wizarding World.jpg"}, {"t": "Phantastische Tierwesen - 3 - Dumbledores Geheimnisse", "k4": true, "k2": false, "d3": false, "dvd": false, "prov": false, "img": "Wizarding World.jpg"}, {"t": "Phönizische Meisterstreich, Der", "k4": true, "k2": false, "d3": false, "dvd": false, "prov": false, "img": "Der Phönizische Meisterstreich.jpg"}, {"t": "Pi", "k4": false, "k2": false, "d3": false, "dvd": true, "prov": false, "img": "Pi.jpg"}, {"t": "Pledge, The", "k4": false, "k2": false, "d3": false, "dvd": true, "prov": false, "img": "Pledge.jpg"}, {"t": "Postal", "k4": false, "k2": false, "d3": false, "dvd": true, "prov": false, "img": "Postal.jpg"}, {"t": "Predator", "k4": true, "k2": false, "d3": false, "dvd": false, "prov": false, "img": "Predator.jpg"}, {"t": "Prometheus", "k4": true, "k2": false, "d3": false, "dvd": false, "prov": false, "img": "Prometheus.jpg"}, {"t": "Psycho", "k4": false, "k2": false, "d3": false, "dvd": true, "prov": false, "img": "Psycho.jpg"}, {"t": "Pulp Dogs", "k4": false, "k2": false, "d3": false, "dvd": true, "prov": false, "img": "Pulp Dogs.jpg"}, {"t": "Pulp Fiction", "k4": true, "k2": true, "d3": false, "dvd": false, "prov": false, "img": "Pulp Fiction.jpg"}, {"t": "Purge, The - 1 - Die Säuberung", "k4": true, "k2": false, "d3": false, "dvd": false, "prov": false, "img": "Purge 1.jpg"}, {"t": "Purge, The - 2 - Anarchy", "k4": true, "k2": false, "d3": false, "dvd": false, "prov": false, "img": "Purge 2.jpg"}, {"t": "Purge, The - 3 - Election Year", "k4": true, "k2": false, "d3": false, "dvd": false, "prov": false, "img": "Purge 3.jpg"}, {"t": "Purge, The - 4 - The first Purge", "k4": true, "k2": false, "d3": false, "dvd": false, "prov": false, "img": "Purge 4.jpg"}, {"t": "Purge, The - 5 - The Forever Purge", "k4": true, "k2": true, "d3": false, "dvd": false, "prov": false, "img": "The Forever Purge.jpg"}, {"t": "Purpurnen Flüsse, Die", "k4": false, "k2": false, "d3": false, "dvd": true, "prov": false, "img": "purpurnen Flüsse.jpg"}, {"t": "Rain Man", "k4": false, "k2": false, "d3": false, "dvd": true, "prov": false, "img": "Rain Man.jpg"}, {"t": "Rambo - Last Blood", "k4": true, "k2": false, "d3": false, "dvd": false, "prov": false, "img": "Rambo - Last Blood.jpg"}, {"t": "Ready Player One", "k4": true, "k2": false, "d3": false, "dvd": false, "prov": false, "img": "Ready Player One.jpg"}, {"t": "Red Sparrow", "k4": true, "k2": true, "d3": false, "dvd": false, "prov": false, "img": "Red Sparrow.jpg"}, {"t": "Reminiscence - Die Erinnerung stirbt nie", "k4": true, "k2": false, "d3": false, "dvd": false, "prov": false, "img": "Reminiscence - Die Erinnerung stirbt nie.jpg"}, {"t": "Reservoir Dogs", "k4": false, "k2": false, "d3": false, "dvd": true, "prov": false, "img": "Reservoir Dogs.jpg"}, {"t": "Revenant - Der Rückkehrer, The", "k4": true, "k2": true, "d3": false, "dvd": false, "prov": false, "img": "The Revenant - Der Rückkehrer.jpg"}, {"t": "Revenant - Untote wie wir, The", "k4": false, "k2": true, "d3": false, "dvd": false, "prov": false, "img": "Revenant - Untote wie wir.jpg"}, {"t": "Ring", "k4": false, "k2": false, "d3": false, "dvd": true, "prov": false, "img": "Ring.jpg"}, {"t": "Saint Martyrs - Stadt der Verdammten", "k4": false, "k2": false, "d3": false, "dvd": true, "prov": false, "img": "Saint Martyrs - Stadt der Verdammten.jpg"}, {"t": "Saw II", "k4": false, "k2": false, "d3": false, "dvd": true, "prov": false, "img": "Saw II.jpg"}, {"t": "Sezierer, Der", "k4": false, "k2": true, "d3": true, "dvd": false, "prov": false, "img": "Sezierer, Der.jpg"}, {"t": "Sharknado 1", "k4": false, "k2": true, "d3": true, "dvd": false, "prov": false, "img": "Sharknado.jpg"}, {"t": "Sharknado 2", "k4": false, "k2": true, "d3": true, "dvd": false, "prov": false, "img": "Sharknado.jpg"}, {"t": "Sharknado 3", "k4": false, "k2": true, "d3": true, "dvd": false, "prov": false, "img": "Sharknado.jpg"}, {"t": "Shazam!", "k4": false, "k2": false, "d3": true, "dvd": false, "prov": false, "img": "Shazam!.jpg"}, {"t": "Sicario 1", "k4": true, "k2": true, "d3": false, "dvd": false, "prov": false, "img": "Sicario.jpg"}, {"t": "Sicario 2", "k4": true, "k2": true, "d3": false, "dvd": false, "prov": false, "img": "Sicario.jpg"}, {"t": "Sieben", "k4": false, "k2": false, "d3": false, "dvd": true, "prov": false, "img": "Sieben.gif"}, {"t": "Silent Night - Und morgen sind wir tot", "k4": true, "k2": false, "d3": false, "dvd": false, "prov": false, "img": "Silent Night - Und morgen sind wir tot.jpg"}, {"t": "Sin City 2", "k4": false, "k2": true, "d3": true, "dvd": false, "prov": false, "img": "Sin City 2.jpg"}, {"t": "Sinister", "k4": false, "k2": false, "d3": false, "dvd": true, "prov": false, "img": "Sinister.jpg"}, {"t": "Smile - Siehst du es auch?", "k4": true, "k2": true, "d3": false, "dvd": false, "prov": false, "img": "Smile.jpg"}, {"t": "Snuff Tapes", "k4": false, "k2": true, "d3": false, "dvd": true, "prov": false, "img": "Snuff Tapes.jpg"}, {"t": "Soldat James Ryan, Der", "k4": false, "k2": false, "d3": false, "dvd": true, "prov": false, "img": "Der Soldat James Ryan.jpg"}, {"t": "Sonic The Hedgehog", "k4": true, "k2": false, "d3": false, "dvd": false, "prov": false, "img": "Sonic The Hedgehog.jpg"}, {"t": "Spartacus", "k4": true, "k2": true, "d3": false, "dvd": false, "prov": false, "img": "Spartacus.jpg"}, {"t": "Spiderman - Homecoming", "k4": true, "k2": false, "d3": false, "dvd": false, "prov": false, "img": "Spiderman - Homecoming.jpg"}, {"t": "Spiel mir das Lied vom Tod", "k4": true, "k2": true, "d3": false, "dvd": false, "prov": false, "img": "Spiel mir das Lied vom Tod 4k.jpg"}, {"t": "Spur führt zurück, Die", "k4": false, "k2": false, "d3": false, "dvd": true, "prov": false, "img": "Die Spur führt zurück.jpg"}, {"t": "Star Trek - 1", "k4": true, "k2": false, "d3": false, "dvd": false, "prov": false, "img": "Star Trek.jpg"}, {"t": "Star Trek - 2 - Into Darkness", "k4": true, "k2": false, "d3": false, "dvd": false, "prov": false, "img": "Star Trek.jpg"}, {"t": "Star Trek - 3 - Beyond", "k4": true, "k2": false, "d3": false, "dvd": false, "prov": false, "img": "Star Trek.jpg"}, {"t": "Stigmata", "k4": false, "k2": false, "d3": false, "dvd": true, "prov": false, "img": "Stigmata.jpg"}, {"t": "Strähl", "k4": false, "k2": false, "d3": false, "dvd": true, "prov": false, "img": "Strähl.jpg"}, {"t": "Suicide Squad", "k4": true, "k2": false, "d3": false, "dvd": false, "prov": false, "img": "Suicide Squad.jpg"}, {"t": "Suspiria", "k4": true, "k2": false, "d3": false, "dvd": false, "prov": false, "img": "Suspiria.jpg"}, {"t": "Tanz der Teufel 1", "k4": true, "k2": true, "d3": false, "dvd": false, "prov": false, "img": "Tanz der Teufel 1.jpg"}, {"t": "Tears of Kali", "k4": false, "k2": false, "d3": false, "dvd": true, "prov": false, "img": "Tears of Kali.jpg"}, {"t": "Tenet", "k4": true, "k2": true, "d3": false, "dvd": false, "prov": false, "img": "Tenet.jpg"}, {"t": "Terror House", "k4": false, "k2": false, "d3": false, "dvd": true, "prov": false, "img": "horror collection.jpeg"}, {"t": "Texas Chain Saw Massacre", "k4": false, "k2": false, "d3": false, "dvd": true, "prov": false, "img": "Texas Chain Saw Massacre.jpg"}, {"t": "Texas Chainsaw", "k4": false, "k2": true, "d3": true, "dvd": false, "prov": false, "img": "Texas Chainsaw.jpg"}, {"t": "Thor: Tag der Entscheidung", "k4": true, "k2": true, "d3": false, "dvd": false, "prov": false, "img": "Thor - Tag der Entscheidung.jpg"}, {"t": "Tomb Raider", "k4": true, "k2": false, "d3": false, "dvd": false, "prov": false, "img": "Tomb Raider.jpg"}, {"t": "Top Gun  Maverick", "k4": true, "k2": true, "d3": false, "dvd": false, "prov": false, "img": "Top Gun Maverick.jpg"}, {"t": "Transformers - 1", "k4": true, "k2": false, "d3": false, "dvd": false, "prov": false, "img": "Transformers.jpg"}, {"t": "Transformers - 2 - Die Rache", "k4": true, "k2": false, "d3": false, "dvd": false, "prov": false, "img": "Transformers.jpg"}, {"t": "Transformers - 3", "k4": true, "k2": false, "d3": false, "dvd": false, "prov": false, "img": "Transformers.jpg"}, {"t": "Transformers - 4 - Ära des Untergangs", "k4": true, "k2": false, "d3": false, "dvd": false, "prov": false, "img": "Transformers.jpg"}, {"t": "Transformers - 5 - The Last Night", "k4": true, "k2": false, "d3": false, "dvd": false, "prov": false, "img": "Transformers.jpg"}, {"t": "Transformers - 6 - Bumblebee", "k4": true, "k2": false, "d3": false, "dvd": false, "prov": false, "img": "Transformers.jpg"}, {"t": "Transformers - 7 - Aufstieg der Bestien", "k4": true, "k2": false, "d3": false, "dvd": false, "prov": false, "img": "Transformers.jpg"}, {"t": "Tribute von Panem, Die - 1 - The Hunger Games", "k4": true, "k2": false, "d3": false, "dvd": false, "prov": false, "img": "Tribute von Panem.jpg"}, {"t": "Tribute von Panem, Die - 2 - Catching Fire", "k4": true, "k2": false, "d3": false, "dvd": false, "prov": false, "img": "Tribute von Panem.jpg"}, {"t": "Tribute von Panem, Die - 3 - Mockingjay 1", "k4": true, "k2": false, "d3": false, "dvd": false, "prov": false, "img": "Tribute von Panem.jpg"}, {"t": "Tribute von Panem, Die - 4 - Mockingjay 2", "k4": true, "k2": false, "d3": false, "dvd": false, "prov": false, "img": "Tribute von Panem.jpg"}, {"t": "Twin Peaks - Season 1", "k4": false, "k2": false, "d3": false, "dvd": true, "prov": false, "img": "Twin Peaks - Season 1.jpg"}, {"t": "Twin Peaks - Season 2.1", "k4": false, "k2": false, "d3": false, "dvd": true, "prov": false, "img": "Twin Peaks - Season 2.1.jpg"}, {"t": "Twin Peaks - Season 2.2", "k4": false, "k2": false, "d3": false, "dvd": true, "prov": false, "img": "Twin Peaks - Season 2-2.jpg"}, {"t": "Uhrwerk Orange", "k4": true, "k2": true, "d3": false, "dvd": false, "prov": false, "img": "Uhrwerk Orange.jpg"}, {"t": "Uli der Knecht", "k4": false, "k2": false, "d3": false, "dvd": true, "prov": false, "img": "Uli der Knecht.jpg"}, {"t": "Uli der Pächter", "k4": false, "k2": false, "d3": false, "dvd": true, "prov": false, "img": "Uli der Paechter.jpg"}, {"t": "Unfassbaren, Die - Now You See Me", "k4": false, "k2": true, "d3": false, "dvd": false, "prov": false, "img": "Die Unfassbaren - Now You See Me.jpg"}, {"t": "Unhinged - Ausser Kontrolle", "k4": true, "k2": false, "d3": false, "dvd": false, "prov": false, "img": "Unhinged - Ausser Kontrolle.jpg"}, {"t": "Untouchables, The - Die Unbestechlichen", "k4": true, "k2": true, "d3": false, "dvd": false, "prov": false, "img": "The Untouchables - Die Unbestechlichen.jpg"}, {"t": "Vertigo", "k4": false, "k2": false, "d3": false, "dvd": true, "prov": false, "img": "Vertigo.jpg"}, {"t": "Village, The - Das Dorf", "k4": false, "k2": false, "d3": false, "dvd": true, "prov": false, "img": "The Village - Das Dorf.jpg"}, {"t": "Wächter der Apoklypse - Die dunkle Prophezeiung, Die", "k4": false, "k2": true, "d3": false, "dvd": false, "prov": false, "img": "Wächter der Apoklypse - Die dunkle Prophezeiung.jpg"}, {"t": "Wachtmeister Studer", "k4": false, "k2": false, "d3": false, "dvd": true, "prov": false, "img": "Wachtmeister Studer.jpg"}, {"t": "Watchmen - Die Wächter - The Ultimate Cut", "k4": true, "k2": true, "d3": false, "dvd": false, "prov": false, "img": "Watchmen - Die Wächter.jpg"}, {"t": "Wer ist Hana", "k4": false, "k2": true, "d3": false, "dvd": false, "prov": false, "img": "Wer ist Hana.jpg"}, {"t": "Whale Rider", "k4": false, "k2": false, "d3": false, "dvd": true, "prov": false, "img": "whale rider.jpg"}, {"t": "White Zombies", "k4": false, "k2": false, "d3": false, "dvd": true, "prov": false, "img": "horror collection.jpeg"}, {"t": "Windigo", "k4": false, "k2": false, "d3": false, "dvd": true, "prov": false, "img": "horror collection.jpeg"}, {"t": "Wir waren Helden", "k4": false, "k2": false, "d3": false, "dvd": true, "prov": false, "img": "Wir waren Helden.jpg"}, {"t": "Witch Next Door, The", "k4": true, "k2": true, "d3": false, "dvd": false, "prov": false, "img": "The Witch Next Door.jpg"}, {"t": "Wolf Creek", "k4": true, "k2": true, "d3": false, "dvd": false, "prov": false, "img": "Wolf Creek.jpg"}, {"t": "Wolf Man (2025)", "k4": true, "k2": false, "d3": false, "dvd": false, "prov": false, "img": "Wolf Man (2025).jpg"}, {"t": "Wonder Woman", "k4": false, "k2": false, "d3": true, "dvd": false, "prov": false, "img": "Wonder Woman.jpg"}, {"t": "Wonder Woman 1984", "k4": false, "k2": true, "d3": true, "dvd": false, "prov": false, "img": "Wonder Woman 1984.jpg"}, {"t": "World of the Dead - The Zombie Diaries", "k4": false, "k2": true, "d3": false, "dvd": false, "prov": false, "img": "World of the Dead - The Zombie Diaries.jpg"}, {"t": "X", "k4": true, "k2": false, "d3": false, "dvd": false, "prov": false, "img": "X.jpg"}, {"t": "XXX - Return of Xander Cage", "k4": true, "k2": false, "d3": false, "dvd": false, "prov": false, "img": "XXX - Return of Xander Cage.jpg"}, {"t": "Zack Snyder's Justice League", "k4": true, "k2": true, "d3": false, "dvd": false, "prov": false, "img": "Zack Snyder's Justice League.jpg"}, {"t": "Zombieland", "k4": true, "k2": true, "d3": false, "dvd": false, "prov": false, "img": "Zombieland.jpg"}, {"t": "Zombieland", "k4": true, "k2": false, "d3": false, "dvd": false, "prov": false, "img": ""}, {"t": "Zombieland 2", "k4": true, "k2": true, "d3": false, "dvd": false, "prov": false, "img": "Zombieland.jpg"}, {"t": "Zwielicht", "k4": false, "k2": false, "d3": false, "dvd": true, "prov": false, "img": "Zwielicht.jpg"}];
-
-    let state = {
-      movies: [],
-      searchQuery: '',
-      selectedMovie: null
-    };
-
-    // IndexedDB für Cover-Bilder aus deinem OneDrive-Ordner
-    const DB_NAME = 'BluraysCoverDB';
-    const STORE_NAME = 'covers';
-    let coverDbPromise = null;
-    const objectUrlCache = new Map();
-
-    function openCoverDB() {
-      if (coverDbPromise) return coverDbPromise;
-      coverDbPromise = new Promise((resolve, reject) => {
-        const req = indexedDB.open(DB_NAME, 1);
-        req.onupgradeneeded = () => {
-          const db = req.result;
-          if (!db.objectStoreNames.contains(STORE_NAME)) {
-            db.createObjectStore(STORE_NAME);
-          }
-        };
-        req.onsuccess = () => resolve(req.result);
-        req.onerror = () => reject(req.error);
-      });
-      return coverDbPromise;
-    }
-
-    async function saveCoverBlob(filename, blob) {
-      const key = filename.trim().toLowerCase();
-      const db = await openCoverDB();
-      return new Promise((resolve, reject) => {
-        const tx = db.transaction(STORE_NAME, 'readwrite');
-        tx.objectStore(STORE_NAME).put(blob, key);
-        tx.oncomplete = () => {
-          if (objectUrlCache.has(key)) {
-            URL.revokeObjectURL(objectUrlCache.get(key));
-            objectUrlCache.delete(key);
-          }
-          resolve();
-        };
-        tx.onerror = () => reject(tx.error);
-      });
-    }
-
-    async function getCoverUrl(filename) {
-      if (!filename) return null;
-      const key = filename.trim().toLowerCase();
-      if (objectUrlCache.has(key)) return objectUrlCache.get(key);
-      try {
-        const db = await openCoverDB();
-        const blob = await new Promise((resolve, reject) => {
-          const tx = db.transaction(STORE_NAME, 'readonly');
-          const req = tx.objectStore(STORE_NAME).get(key);
-          req.onsuccess = () => resolve(req.result || null);
-          req.onerror = () => reject(req.error);
-        });
-        if (blob) {
-          const url = URL.createObjectURL(blob);
-          objectUrlCache.set(key, url);
-          return url;
-        }
-      } catch (e) {}
-      return null;
-    }
-
-    async function updateCoverCountUI() {
-      try {
-        const db = await openCoverDB();
-        const count = await new Promise((resolve) => {
-          const tx = db.transaction(STORE_NAME, 'readonly');
-          const req = tx.objectStore(STORE_NAME).count();
-          req.onsuccess = () => resolve(req.result || 0);
-          req.onerror = () => resolve(0);
-        });
-        const el = document.getElementById('coverCacheStatus');
-        if (el) el.textContent = `${count} Cover-Bilder lokal verfügbar`;
-      } catch (e) {}
-    }
-
-    function sortMoviesAlphabetically(list) {
-      return [...list].sort((a, b) => a.t.localeCompare(b.t, 'de', { sensitivity: 'base' }));
-    }
-
-    function loadInitialMovies() {
-      const cached = localStorage.getItem('blurays_movies_v1');
-      if (cached) {
-        try {
-          const parsed = JSON.parse(cached);
-          if (Array.isArray(parsed) && parsed.length > 0) {
-            state.movies = sortMoviesAlphabetically(parsed);
-            return;
-          }
-        } catch (e) {}
-      }
-      state.movies = sortMoviesAlphabetically(INITIAL_MOVIES);
-      localStorage.setItem('blurays_movies_v1', JSON.stringify(state.movies));
-    }
-
-    function showToast(msg) {
-      const container = document.getElementById('toast-container');
-      const el = document.createElement('div');
-      el.className = 'bg-neutral-900 border border-orange-500/40 text-white text-xs font-semibold px-4 py-3 rounded-2xl shadow-xl text-center';
-      el.textContent = msg;
-      container.appendChild(el);
-      setTimeout(() => {
-        el.style.opacity = '0';
-        el.style.transition = 'opacity 0.25s';
-        setTimeout(() => el.remove(), 250);
-      }, 2600);
-    }
-
-    function updateStatusBadge(ok, label) {
-      const dot = document.getElementById('cloud-status-dot');
-      const txt = document.getElementById('cloud-status-text');
-      dot.className = ok ? 'w-2 h-2 rounded-full bg-orange-500 shrink-0' : 'w-2 h-2 rounded-full bg-red-500 shrink-0';
-      txt.textContent = label;
-    }
-
-    function escapeHtml(str) {
-      return String(str ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
-    }
-
-    // Format-Badges für die Hauptliste
-    function renderFormatBadges(m, large = false) {
-      const badges = [];
-      const baseCls = large
-        ? 'px-3 py-1 rounded-lg text-xs font-bold tracking-wide border'
-        : 'px-1.5 py-0.5 rounded-md text-[10px] font-bold tracking-wide border';
-
-      if (m.k4) {
-        badges.push(`<span class="${baseCls} bg-orange-500/20 text-orange-300 border-orange-500/50">4K</span>`);
-      }
-      if (m.k2) {
-        badges.push(`<span class="${baseCls} bg-sky-500/20 text-sky-300 border-sky-500/40">2K</span>`);
-      }
-      if (m.d3) {
-        badges.push(`<span class="${baseCls} bg-purple-500/20 text-purple-300 border-purple-500/40">3D</span>`);
-      }
-      if (m.dvd) {
-        badges.push(`<span class="${baseCls} bg-neutral-800 text-neutral-300 border-neutral-600">DVD</span>`);
-      }
-      if (badges.length === 0) {
-        badges.push(`<span class="${baseCls} bg-neutral-900 text-neutral-500 border-neutral-800">Kein Format</span>`);
-      }
-      return badges.join('');
-    }
-
-    function getFilteredMovies() {
-      const q = state.searchQuery.trim().toLowerCase();
-      if (!q) return state.movies;
-      return state.movies.filter(m => m.t.toLowerCase().includes(q));
-    }
-
-    function renderMovieList() {
-      const list = getFilteredMovies();
-      const container = document.getElementById('movieListContainer');
-      const countBadge = document.getElementById('movieCountBadge');
-      countBadge.textContent = state.searchQuery.trim()
-        ? `${list.length} / ${state.movies.length}`
-        : `${state.movies.length}`;
-
-      if (list.length === 0) {
-        container.innerHTML = `
-          <div class="p-8 text-center text-sm text-neutral-400">
-            Keine Filme gefunden für <span class="text-white font-semibold">«${escapeHtml(state.searchQuery)}»</span>.
-          </div>
-        `;
-        return;
-      }
-
-      container.innerHTML = list.map((m, idx) => {
-        const provClass = m.prov ? 'row-provisorisch' : 'hover:bg-neutral-900/90';
-        return `
-          <button
-            type="button"
-            data-movie-title="${escapeHtml(m.t)}"
-            class="movie-row w-full text-left px-4 py-3 flex items-center justify-between gap-3 transition cursor-pointer border-l-4 ${m.prov ? 'border-l-yellow-400' : 'border-l-transparent'} ${provClass}"
-          >
-            <div class="min-w-0 flex-1">
-              <div class="movie-title text-sm font-medium text-neutral-100 leading-snug break-words">${escapeHtml(m.t)}</div>
-            </div>
-            <div class="flex items-center gap-1 shrink-0">
-              ${renderFormatBadges(m, false)}
-            </div>
-          </button>
-        `;
-      }).join('');
-
-      container.querySelectorAll('.movie-row').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const title = btn.getAttribute('data-movie-title');
-          const movie = state.movies.find(x => x.t === title);
-          if (movie) openMovieDetails(movie);
-        });
-      });
-    }
-
-    // Bereinigt Titel wie "6 Kummerbuben, Die" -> "Die 6 Kummerbuben" für bessere Treffer auf OFDb & TMDB
-    function buildSearchTitle(rawTitle) {
-      const match = rawTitle.match(/^(.+),\s*(Der|Die|Das|The|A|An|Le|La|Les|L'|Il|Lo|El)$/i);
-      if (match) {
-        return `${match[2]} ${match[1]}`.trim();
-      }
-      return rawTitle;
-    }
-
-    async function buildDetailHtml(movie, isRandom = false) {
-      const cleanTitle = buildSearchTitle(movie.t);
-      const encodedQuery = encodeURIComponent(cleanTitle);
-      const ofdbUrl = `https://www.ofdb.de/suchergebnis/?${encodedQuery}`;
-      const ofdbAltUrl = `https://www.ofdb.de/view.php?SText=${encodedQuery}&Kat=All&page=suchergebnis`;
-      const tmdbUrl = `https://www.themoviedb.org/search?query=${encodedQuery}`;
-
-      const coverUrl = await getCoverUrl(movie.img);
-
-      const coverSection = coverUrl
-        ? `<div class="relative w-full max-w-[280px] sm:max-w-[320px] mx-auto rounded-2xl overflow-hidden border border-neutral-700 shadow-2xl bg-neutral-900 flex items-center justify-center p-1.5">
-             <img src="${coverUrl}" alt="${escapeHtml(movie.t)}" class="w-full h-auto max-h-[380px] object-contain rounded-xl" />
-           </div>`
-        : `<div class="relative w-full max-w-[280px] sm:max-w-[320px] mx-auto rounded-2xl overflow-hidden border border-neutral-800 bg-neutral-900 flex flex-col items-center justify-center py-10 px-4 text-center">
-             <svg class="w-12 h-12 text-orange-500/50 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-               <circle cx="12" cy="12" r="9" stroke-width="1.8"></circle>
-               <circle cx="12" cy="12" r="2.5" stroke-width="1.8"></circle>
-             </svg>
-             <span class="text-[11px] font-medium text-neutral-400 break-all">${escapeHtml(movie.img || 'Kein Cover hinterlegt')}</span>
-             <span class="text-[10px] text-neutral-500 mt-1">Cover-Ordner unter Einstellungen verknüpfen</span>
-           </div>`;
-
-      return `
-        <div class="space-y-4">
-          ${isRandom ? `
-            <div class="flex items-center justify-between bg-orange-500/15 border border-orange-500/40 rounded-xl px-3 py-2">
-              <span class="text-xs font-semibold text-orange-300">Zufallsauswahl</span>
-              <button type="button" class="next-random-btn text-xs font-bold text-orange-400 hover:text-orange-300 underline">Nächster Film →</button>
-            </div>
-          ` : ''}
-
-          <div class="flex items-center justify-between gap-2">
-            <button type="button" class="prev-movie-btn p-2.5 rounded-xl bg-neutral-900 hover:bg-neutral-800 border border-neutral-700 hover:border-orange-500/60 text-neutral-200 hover:text-orange-400 transition shrink-0 cursor-pointer" title="Vorhergehender Film" aria-label="Vorhergehender Film">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M15 19l-7-7 7-7"></path>
-              </svg>
-            </button>
-            <div class="flex-1 min-w-0">
-              ${coverSection}
-            </div>
-            <button type="button" class="next-movie-btn p-2.5 rounded-xl bg-neutral-900 hover:bg-neutral-800 border border-neutral-700 hover:border-orange-500/60 text-neutral-200 hover:text-orange-400 transition shrink-0 cursor-pointer" title="Nächster Film" aria-label="Nächster Film">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 5l7 7-7 7"></path>
-              </svg>
-            </button>
-          </div>
-
-          <div class="text-center space-y-2">
-            <h2 class="text-lg font-bold text-white leading-snug">${escapeHtml(movie.t)}</h2>
-            ${movie.prov ? `
-              <div>
-                <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-yellow-400/20 text-yellow-300 border border-yellow-400/50">
-                  Provisorisch (Bestellt)
-                </span>
-              </div>
-            ` : ''}
-          </div>
-
-          <!-- Vorhandene Datenträgerformate -->
-          <div class="bg-neutral-900 border border-neutral-800 rounded-2xl p-3.5 text-center">
-            <div class="text-[11px] font-semibold uppercase tracking-wider text-neutral-400 mb-2">Vorhandene Formate</div>
-            <div class="flex flex-wrap items-center justify-center gap-2">
-              ${renderFormatBadges(movie, true)}
-            </div>
-          </div>
-
-          <!-- Links zu OFDb.de und TMDB -->
-          <div class="grid grid-cols-2 gap-2.5 pt-1">
-            <a href="${ofdbUrl}" target="_blank" rel="noopener noreferrer"
-               title="Auf OFDb.de nach «${escapeHtml(cleanTitle)}» suchen"
-               class="py-2.5 px-3 rounded-xl bg-neutral-900 hover:bg-neutral-800 border border-neutral-700 hover:border-orange-500/50 text-white font-semibold text-xs flex items-center justify-center gap-1.5 transition">
-              <span>OFDb.de</span>
-              <svg class="w-3.5 h-3.5 text-orange-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>
-              </svg>
-            </a>
-            <a href="${tmdbUrl}" target="_blank" rel="noopener noreferrer"
-               title="Auf TMDB nach «${escapeHtml(cleanTitle)}» suchen"
-               class="py-2.5 px-3 rounded-xl bg-neutral-900 hover:bg-neutral-800 border border-neutral-700 hover:border-orange-500/50 text-white font-semibold text-xs flex items-center justify-center gap-1.5 transition">
-              <span>TMDB</span>
-              <svg class="w-3.5 h-3.5 text-orange-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>
-              </svg>
-            </a>
-          </div>
-          <div class="flex items-center justify-between gap-2 bg-neutral-900/70 border border-neutral-800/90 rounded-xl px-3 py-2 text-[11px]">
-            <span class="text-neutral-400 truncate">Suchbegriff: <strong class="text-neutral-200">${escapeHtml(cleanTitle)}</strong></span>
-            <button type="button" data-copy-title="${escapeHtml(cleanTitle)}" class="copy-search-btn text-orange-400 hover:text-orange-300 font-semibold shrink-0 underline cursor-pointer">Kopieren</button>
-          </div>
-        </div>
-      `;
-    }
-
-    function renderEmptyDesktopDetail() {
-      const desktopContent = document.getElementById('desktopDetailContent');
-      desktopContent.innerHTML = `
-        <div class="py-16 px-4 text-center space-y-3">
-          <div class="w-12 h-12 rounded-2xl bg-neutral-900 border border-orange-500/30 text-orange-400 flex items-center justify-center mx-auto">
-            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <circle cx="12" cy="12" r="9" stroke-width="2"></circle>
-              <circle cx="12" cy="12" r="2.5" stroke-width="2"></circle>
-            </svg>
-          </div>
-          <div class="text-sm font-semibold text-white">Kein Film ausgewählt</div>
-          <p class="text-xs text-neutral-400 max-w-xs mx-auto">
-            Wähle links einen Titel aus der Liste aus oder nutze oben die Funktion <span class="text-orange-400 font-semibold">Zufall</span>.
-          </p>
-        </div>
-      `;
-    }
-
-    function bindDetailActions(container, isRandom = false) {
-      container.querySelectorAll('.next-random-btn').forEach(btn => {
-        btn.addEventListener('click', pickRandomMovie);
-      });
-      container.querySelectorAll('.prev-movie-btn').forEach(btn => {
-        btn.addEventListener('click', () => navigateAdjacentMovie(-1, isRandom));
-      });
-      container.querySelectorAll('.next-movie-btn').forEach(btn => {
-        btn.addEventListener('click', () => navigateAdjacentMovie(1, isRandom));
-      });
-    }
-
-    async function openMovieDetails(movie, isRandom = false) {
-      state.selectedMovie = movie;
-      const html = await buildDetailHtml(movie, isRandom);
-
-      // Desktop / Querformat Panel befüllen
-      const desktopContent = document.getElementById('desktopDetailContent');
-      desktopContent.innerHTML = html;
-      bindDetailActions(desktopContent, isRandom);
-
-      // Auf schmalen Hochformat-Screens Modal öffnen
-      const isLandscapeOrWide = window.matchMedia('(orientation: landscape), (min-width: 768px)').matches;
-      if (!isLandscapeOrWide) {
-        const mobileContent = document.getElementById('mobileDetailContent');
-        mobileContent.innerHTML = html;
-        bindDetailActions(mobileContent, isRandom);
-        document.getElementById('mobileDetailModal').classList.remove('hidden');
-      }
-    }
-
-    function getNavigationPool() {
-      const pool = getFilteredMovies();
-      return pool.length > 0 ? pool : state.movies;
-    }
-
-    function getAdjacentMovie(movie, delta) {
-      const pool = getNavigationPool();
-      if (!pool.length || !movie) return null;
-      const idx = pool.findIndex(m => m.t === movie.t && m.img === movie.img && m.k4 === movie.k4 && m.k2 === movie.k2 && m.d3 === movie.d3 && m.dvd === movie.dvd && m.prov === movie.prov);
-      const currentIndex = idx !== -1 ? idx : pool.findIndex(m => m.t === movie.t);
-      if (currentIndex === -1) return pool[0];
-      const nextIndex = (currentIndex + delta + pool.length) % pool.length;
-      return pool[nextIndex];
-    }
-
-    function navigateAdjacentMovie(delta, isRandom = false) {
-      const target = getAdjacentMovie(state.selectedMovie, delta);
-      if (target) {
-        openMovieDetails(target, isRandom);
-      }
-    }
-
-    function pickRandomMovie() {
-      const source = getNavigationPool();
-      if (source.length === 0) return;
-      let candidate = source[Math.floor(Math.random() * source.length)];
-      if (source.length > 1 && state.selectedMovie && candidate.t === state.selectedMovie.t) {
-        candidate = source[(source.indexOf(candidate) + 1) % source.length];
-      }
-      openMovieDetails(candidate, true);
-    }
-
-    // --- EXCEL (.XLSM) PARSER FÜR ONEDRIVE-DATEI ---
-    function parseExcelBuffer(arrayBuffer) {
-      const wb = XLSX.read(arrayBuffer, { type: 'array' });
-      const sheetName = wb.SheetNames.includes('Data') ? 'Data' : wb.SheetNames[0];
-      const ws = wb.Sheets[sheetName];
-      const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
-
-      // Header-Zeile suchen ("Titel")
-      let headerIdx = -1;
-      let colMap = {};
-      for (let r = 0; r < Math.min(rows.length, 15); r++) {
-        const row = rows[r].map(c => String(c).trim());
-        const titelCol = row.indexOf('Titel');
-        if (titelCol !== -1) {
-          headerIdx = r;
-          row.forEach((name, idx) => {
-            if (name) colMap[name] = idx;
-          });
-          break;
-        }
-      }
-
-      if (headerIdx === -1) {
-        throw new Error('Tabelle mit Spalte "Titel" nicht gefunden.');
-      }
-
-      const extracted = [];
-      for (let r = headerIdx + 1; r < rows.length; r++) {
-        const row = rows[r];
-        const titel = String(row[colMap['Titel']] || '').trim();
-        if (!titel) continue;
-
-        const isTrue = (colName) => {
-          const idx = colMap[colName];
-          if (idx === undefined) return false;
-          const v = row[idx];
-          return v === 1 || v === '1' || v === true || String(v).toLowerCase() === 'true' || String(v).toLowerCase() === 'wahr';
-        };
-
-        const rawImg = colMap['Bild'] !== undefined ? String(row[colMap['Bild']] || '').trim() : '';
-        const imgFile = rawImg ? rawImg.replace(/\\/g, '/').split('/').pop() : '';
-
-        extracted.push({
-          t: titel,
-          k4: isTrue('4K'),
-          k2: isTrue('2K'),
-          d3: isTrue('3D'),
-          dvd: isTrue('DVD'),
-          prov: isTrue('Provisorisch'),
-          img: imgFile
-        });
-      }
-
-      if (extracted.length === 0) {
-        throw new Error('Keine Filme in der Excel-Datei gefunden.');
-      }
-
-      return sortMoviesAlphabetically(extracted);
-    }
-
-    // --- FIREBASE MULTI-DEVICE SYNC ---
-    function getFirebaseUrl() {
-      return (localStorage.getItem('blurays_firebase_url') || localStorage.getItem('budget_firebase_url') || '').replace(/\/+$/, '');
-    }
-
-    async function pushMoviesToFirebase(movies) {
-      const base = getFirebaseUrl();
-      if (!base) return;
-      await fetch(`${base}/blurays.json`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          updatedAt: new Date().toISOString(),
-          movies
-        })
-      });
-    }
-
-    async function syncAll() {
-      const icon = document.getElementById('sync-icon');
-      icon.classList.add('animate-spin');
-      try {
-        // Hilfsfunktion: OneDrive-Links in Download-URLs umwandeln & ggf. über CORS-Proxy abrufen
-        function buildOneDriveDownloadCandidates(rawUrl) {
-          const candidates = [];
-          const trimmed = rawUrl.trim();
-          if (!trimmed) return candidates;
-
-          let directUrl = trimmed;
-          try {
-            if (trimmed.includes('1drv.ms') || trimmed.includes('onedrive.live.com')) {
-              const base64 = btoa(unescape(encodeURIComponent(trimmed)))
-                .replace(/\+/g, '-')
-                .replace(/\//g, '_')
-                .replace(/=+$/, '');
-              candidates.push(`https://api.onedrive.com/v1.0/shares/u!${base64}/root/content`);
-            }
-            if (/([?&])download=\d+/i.test(directUrl)) {
-              directUrl = directUrl.replace(/([?&])download=\d+/i, '$1download=1');
-            } else {
-              directUrl = directUrl + (directUrl.includes('?') ? '&' : '?') + 'download=1';
-            }
-          } catch (e) {}
-
-          candidates.unshift(directUrl);
-          if (trimmed !== directUrl) candidates.push(trimmed);
-
-          const withProxies = [];
-          for (const u of candidates) {
-            withProxies.push(u);
-            withProxies.push(`https://corsproxy.io/?${encodeURIComponent(u)}`);
-            withProxies.push(`https://api.allorigins.win/raw?url=${encodeURIComponent(u)}`);
-          }
-          return [...new Set(withProxies)];
-        }
-
-        // 1. Falls OneDrive-Link hinterlegt ist, automatisch abrufen
-        const odUrl = (localStorage.getItem('blurays_onedrive_excel_url') || '').trim();
-        if (odUrl) {
-          const candidates = buildOneDriveDownloadCandidates(odUrl);
-          for (const candidateUrl of candidates) {
-            try {
-              const res = await fetch(candidateUrl, { cache: 'no-store' });
-              if (!res.ok) continue;
-              const buf = await res.arrayBuffer();
-              const headerBytes = new Uint8Array(buf.slice(0, 4));
-              // PK.. (ZIP/XLSM/XLSX) oder D0 CF (XLS) prüfen, damit keine HTML-Loginseite als Excel geparst wird
-              const isZip = headerBytes[0] === 0x50 && headerBytes[1] === 0x4b;
-              const isOle = headerBytes[0] === 0xd0 && headerBytes[1] === 0xcf;
-              if (!isZip && !isOle) continue;
-
-              const parsed = parseExcelBuffer(buf);
-              state.movies = parsed;
-              localStorage.setItem('blurays_movies_v1', JSON.stringify(state.movies));
-              await pushMoviesToFirebase(state.movies);
-              renderMovieList();
-              updateStatusBadge(true, `OneDrive Sync (${state.movies.length} Filme)`);
-              showToast(`OneDrive Sync: ${state.movies.length} Filme`);
-              return;
-            } catch (e) {}
-          }
-        }
-
-        // 1b. Falls BluRay2.xlsm / BluRay2.xlsx direkt im App-Verzeichnis liegt, automatisch laden
-        for (const localFile of ['./BluRay2.xlsm', './BluRay2.xlsx']) {
-          try {
-            const res = await fetch(localFile, { cache: 'no-store' });
-            if (res.ok) {
-              const buf = await res.arrayBuffer();
-              const headerBytes = new Uint8Array(buf.slice(0, 4));
-              if ((headerBytes[0] === 0x50 && headerBytes[1] === 0x4b) || (headerBytes[0] === 0xd0 && headerBytes[1] === 0xcf)) {
-                const parsed = parseExcelBuffer(buf);
-                state.movies = parsed;
-                localStorage.setItem('blurays_movies_v1', JSON.stringify(state.movies));
-                await pushMoviesToFirebase(state.movies);
-                renderMovieList();
-                updateStatusBadge(true, `Excel Sync (${state.movies.length} Filme)`);
-                showToast(`Excel aktualisiert (${state.movies.length} Filme)`);
-                return;
-              }
-            }
-          } catch (e) {}
-        }
-
-        // 2. Firebase Realtime Database Sync (für alle Geräte)
-        const base = getFirebaseUrl();
-        if (base) {
-          const res = await fetch(`${base}/blurays.json`);
-          if (res.ok) {
-            const data = await res.json();
-            if (data && Array.isArray(data.movies) && data.movies.length > 0) {
-              state.movies = sortMoviesAlphabetically(data.movies);
-              localStorage.setItem('blurays_movies_v1', JSON.stringify(state.movies));
-              renderMovieList();
-              updateStatusBadge(true, `Synchronisiert (${state.movies.length} Filme)`);
-              showToast('Synchronisiert');
-              return;
-            } else if (state.movies.length > 0) {
-              await pushMoviesToFirebase(state.movies);
-              updateStatusBadge(true, `Cloud initialisiert (${state.movies.length} Filme)`);
-              showToast('Filmliste in Cloud gespeichert');
-              return;
-            }
-          }
-        }
-
-        renderMovieList();
-        updateStatusBadge(true, `${state.movies.length} Filme lokal bereit`);
-        showToast('Liste aktualisiert');
-      } catch (err) {
-        updateStatusBadge(false, 'Sync-Hinweis: Lokal aktiv');
-        showToast(err.message);
-      } finally {
-        icon.classList.remove('animate-spin');
-      }
-    }
-
-    // --- EVENT LISTENERS ---
-    const searchInput = document.getElementById('searchInput');
-    const clearSearchBtn = document.getElementById('clearSearchBtn');
-
-    searchInput.addEventListener('input', () => {
-      state.searchQuery = searchInput.value;
-      clearSearchBtn.classList.toggle('hidden', state.searchQuery.length === 0);
-      renderMovieList();
-    });
-
-    clearSearchBtn.addEventListener('click', () => {
-      state.searchQuery = '';
-      searchInput.value = '';
-      clearSearchBtn.classList.add('hidden');
-      renderMovieList();
-      searchInput.focus();
-    });
-
-    document.getElementById('random-movie-btn').addEventListener('click', pickRandomMovie);
-    document.getElementById('sync-now-btn').addEventListener('click', syncAll);
-
-    document.getElementById('closeMobileDetailBtn').addEventListener('click', () => {
-      document.getElementById('mobileDetailModal').classList.add('hidden');
-    });
-    document.getElementById('mobileDetailModal').addEventListener('click', (e) => {
-      if (e.target.id === 'mobileDetailModal') {
-        document.getElementById('mobileDetailModal').classList.add('hidden');
-      }
-    });
-
-    // Einstellungen Modal
-    function openSettingsModal() {
-      document.getElementById('cfgFirebaseUrl').value = getFirebaseUrl();
-      document.getElementById('cfgOneDriveExcelUrl').value = localStorage.getItem('blurays_onedrive_excel_url') || '';
-      updateCoverCountUI();
-      document.getElementById('settingsModal').classList.remove('hidden');
-    }
-    function closeSettingsModal() {
-      document.getElementById('settingsModal').classList.add('hidden');
-    }
-
-    document.getElementById('open-settings-btn').addEventListener('click', openSettingsModal);
-    document.getElementById('status-setup-btn').addEventListener('click', openSettingsModal);
-    document.getElementById('settings-close-x').addEventListener('click', closeSettingsModal);
-    document.getElementById('settings-cancel-btn').addEventListener('click', closeSettingsModal);
-
-    document.getElementById('settings-save-btn').addEventListener('click', async () => {
-      const fbUrl = document.getElementById('cfgFirebaseUrl').value.trim().replace(/\/+$/, '');
-      const odUrl = document.getElementById('cfgOneDriveExcelUrl').value.trim();
-      if (fbUrl) localStorage.setItem('blurays_firebase_url', fbUrl);
-      else localStorage.removeItem('blurays_firebase_url');
-
-      if (odUrl) localStorage.setItem('blurays_onedrive_excel_url', odUrl);
-      else localStorage.removeItem('blurays_onedrive_excel_url');
-
-      closeSettingsModal();
-      await syncAll();
-    });
-
-    // .xlsm Datei einlesen
-    document.getElementById('xlsmFileInput').addEventListener('change', async (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      try {
-        const buf = await file.arrayBuffer();
-        const parsed = parseExcelBuffer(buf);
-        state.movies = parsed;
-        localStorage.setItem('blurays_movies_v1', JSON.stringify(state.movies));
-        renderMovieList();
-        await pushMoviesToFirebase(state.movies);
-        updateStatusBadge(true, `${state.movies.length} Filme aus ${file.name}`);
-        showToast(`${state.movies.length} Filme erfolgreich geladen!`);
-      } catch (err) {
-        showToast('Fehler beim Lesen: ' + err.message);
-      }
-      e.target.value = '';
-    });
-
-    // Cover-Ordner oder mehrere Cover-Bilder einlesen
-    async function handleCoverFiles(fileList) {
-      if (!fileList || fileList.length === 0) return;
-      let saved = 0;
-      for (const file of fileList) {
-        if (!file.type.startsWith('image/') && !/\.(jpg|jpeg|png|webp)$/i.test(file.name)) continue;
-        await saveCoverBlob(file.name, file);
-        await pushCoverToFirebase(file.name, file);
-        saved++;
-      }
-      await updateCoverCountUI();
-      if (state.selectedMovie) {
-        openMovieDetails(state.selectedMovie);
-      }
-      showToast(`${saved} Cover-Bilder verknüpft`);
-    }
-
-    document.getElementById('coverFolderInput').addEventListener('change', async (e) => {
-      await handleCoverFiles(e.target.files);
-      e.target.value = '';
-    });
-    document.getElementById('coverFilesInput').addEventListener('change', async (e) => {
-      await handleCoverFiles(e.target.files);
-      e.target.value = '';
-    });
-
-    // Cover-Sync über Firebase (falls konfiguriert) + lokaler Cache
-    async function pushCoverToFirebase(filename, blob) {
-      const base = getFirebaseUrl();
-      if (!base) return;
-      try {
-        const reader = new FileReader();
-        const dataUrl = await new Promise((resolve, reject) => {
-          reader.onload = () => resolve(reader.result);
-          reader.onerror = reject;
-          reader.readAsDataURL(blob);
-        });
-        // Nur kleinere Bilder (< 900 KB) direkt in Firebase Realtime DB spiegeln
-        if (typeof dataUrl === 'string' && dataUrl.length < 900000) {
-          const safeKey = encodeURIComponent(filename.trim().toLowerCase().replace(/\./g, '_'));
-          await fetch(`${base}/blurays_covers/${safeKey}.json`, {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ name: filename, dataUrl, updatedAt: new Date().toISOString() })
-          });
-        }
-      } catch (e) {}
-    }
-
-    async function syncCoversFromCloud() {
-      const base = getFirebaseUrl();
-      let cloudSynced = 0;
-      if (base) {
-        try {
-          const res = await fetch(`${base}/blurays_covers.json`);
-          if (res.ok) {
-            const data = await res.json();
-            if (data && typeof data === 'object') {
-              for (const entry of Object.values(data)) {
-                if (entry && entry.name && entry.dataUrl) {
-                  const existing = await getCoverUrl(entry.name);
-                  if (!existing) {
-                    const imgRes = await fetch(entry.dataUrl);
-                    const blob = await imgRes.blob();
-                    await saveCoverBlob(entry.name, blob);
-                    cloudSynced++;
-                  }
-                }
-              }
-            }
-          }
-        } catch (e) {}
-      }
-      await updateCoverCountUI();
-      return cloudSynced;
-    }
-
-    // Event-Delegation für Kopieren-Button in Detailansicht
-    document.addEventListener('click', (e) => {
-      const btn = e.target.closest('.copy-search-btn');
-      if (!btn) return;
-      const text = btn.getAttribute('data-copy-title') || '';
-      if (text && navigator.clipboard) {
-        navigator.clipboard.writeText(text).then(() => showToast(`Kopiert: ${text}`)).catch(() => showToast(text));
-      }
-    });
-
-    // Bei jedem Neustart automatisch Tabelle und Bilder synchronisieren
-    async function bootApp() {
-      loadInitialMovies();
-      renderMovieList();
-      renderEmptyDesktopDetail();
-      await updateCoverCountUI();
-      updateStatusBadge(true, `${state.movies.length} Filme – Sync läuft...`);
-      await syncCoversFromCloud();
-      await syncAll();
-    }
-
-    bootApp();
-  </script>
-</body>
-</html>
+    // Fallback-Initialdaten, falls ein neues Gerät beim allerersten Start komplett offline ist
+    const INITIAL_MOVIES = [{"t": "300", "k4": true, "k2": true, "d3": false, "dvd": false, "prov": false, "img": "300.jpg"}, {"t": "10 Cloverfield Lane", "k4": true, "k2": true, "d3": false, "dvd": false, "prov": false, "img": "10 Cloverfield Lane.jpg"}, {"t": "187 - Eine tödliche Zahl", "k4": true, "k2": false, "d3": false, "dvd": false, "prov": false, "img": "187 - Eine tödliche Zahl.jpg"}, {"t": "2001: Odyssee im Weltraum", "k4": true, "k2": true, "d3": false, "dvd": false, "prov": false, "img": "2001 - Odyssee im Weltraum.jpg"}, {"t": "6 Kummerbuben, Die", "k4": false, "k2": false, "d3": false, "dvd": true, "prov": false, "img": "Die 6 Kummerbuben.jpg"}, {"t": "A Quiet Place", "k4": true, "k2": true, "d3": false, "dvd": false, "prov": false, "img": "A Quiet Place.jpg"}, {"t": "A Quiet Place 2", "k4": true, "k2": true, "d3": false, "dvd": false, "prov": false, "img": "A Quiet Place 2.jpg"}, {"t": "Al Canto del Cucù - Wenn der Kuckuck ruft", "k4": false, "k2": false, "d3": false, "dvd": true, "prov": false, "img": "Al Canto del Cucù - Wenn der Kuckuck ruft.jpg"}, {"t": "Alien - Covenant", "k4": true, "k2": false, "d3": false, "dvd": false, "prov": false, "img": "Alien - Covenant.jpg"}, {"t": "American Gangster", "k4": true, "k2": true, "d3": false, "dvd": false, "prov": false, "img": "American Gangster.jpg"}, {"t": "American History X", "k4": false, "k2": false, "d3": false, "dvd": true, "prov": false, "img": "American History X.jpg"}, {"t": "American Psycho", "k4": false, "k2": false, "d3": false, "dvd": true, "prov": false, "img": "American Psycho.jpg"}, {"t": "American Psycho 2", "k4": false, "k2": false, "d3": false, "dvd": true, "prov": false, "img": "American Psycho 2.jpg"}, {"t": "Angel has Fallen", "k4": true, "k2": false, "d3": false, "dvd": false, "prov": false, "img": "Angel has Fallen.jpg"}, {"t": "Angel Heart", "k4": false, "k2": false, "d3": false, "dvd": true, "prov": false, "img": "Angel Heart.jpg"}, {"t": "Apocalypse Now / The Final Cut", "k4": true, "k2": true, "d3": false, "dvd": false, "prov": false, "img": "Apocalypse Now.jpg"}, {"t": "Avengers - 1, The", "k4": true, "k2": false, "d3": false, "dvd": false, "prov": false, "img": "Avengers - 1, The.jpg"}, {"t": "Avengers - 2 - Age of Ultron, The", "k4": true, "k2": false, "d3": false, "dvd": false, "prov": false, "img": "Avengers - 1, The.jpg"}, {"t": "Avengers - 3 - Infinity War, The", "k4": true, "k2": false, "d3": false, "dvd": false, "prov": false, "img": "Avengers - 1, The.jpg"}, {"t": "Avengers - 4 - Endgame, The", "k4": true, "k2": false, "d3": false, "dvd": false, "prov": false, "img": "Avengers - 1, The.jpg"}, {"t": "Bäckerei Zürrer", "k4": false, "k2": false, "d3": false, "dvd": true, "prov": false, "img": "Bäckerei Zürrer.jpg"}, {"t": "Bad Company", "k4": false, "k2": false, "d3": false, "dvd": true, "prov": false, "img": "Bad Company.jpg"}, {"t": "Batman v Superman: Dawn of Justice", "k4": true, "k2": true, "d3": false, "dvd": false, "prov": false, "img": "Batman v Superman - Dawn of Justice.jpg"}, {"t": "Battleship", "k4": true, "k2": false, "d3": false, "dvd": false, "prov": false, "img": "Battleship.jpg"}, {"t": "Benedetta", "k4": true, "k2": true, "d3": false, "dvd": false, "prov": false, "img": "Benedetta.jpg"}, {"t": "Black Hawk Down", "k4": false, "k2": false, "d3": false, "dvd": true, "prov": false, "img": "Black Hawk Down.jpg"}, {"t": "Black Phone 2", "k4": true, "k2": true, "d3": false, "dvd": false, "prov": false, "img": "Black Phone 2.jpg"}, {"t": "Blair Witch 2", "k4": false, "k2": false, "d3": false, "dvd": true, "prov": false, "img": "Blair Witch 2.jpg"}, {"t": "Blair Witch Project, The", "k4": false, "k2": false, "d3": false, "dvd": true, "prov": false, "img": "Blair
