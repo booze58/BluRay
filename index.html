@@ -197,33 +197,4 @@
         <div class="grid grid-cols-2 gap-2 pt-1 text-xs">
           <div class="bg-neutral-950 border border-neutral-800 rounded-xl p-2.5">
             <div class="text-[10px] text-neutral-500 uppercase">Filme im Cache</div>
-            <div id="settingsMovieCount" class="font-bold text-white mt-0.5">0</div>
-          </div>
-          <div class="bg-neutral-950 border border-neutral-800 rounded-xl p-2.5">
-            <div class="text-[10px] text-neutral-500 uppercase">Cover im Cache</div>
-            <div id="coverCacheStatus" class="font-bold text-white mt-0.5">0</div>
-          </div>
-        </div>
-        <div id="lastSyncInfo" class="text-[11px] text-neutral-400 pt-1">Letzter Cloud-Stand: unbekannt</div>
-      </div>
-
-      <div class="bg-neutral-900/70 border border-neutral-800 rounded-2xl p-4 space-y-2.5">
-        <div class="text-xs font-bold uppercase tracking-wider text-orange-400">2. Firebase Realtime Database URL</div>
-        <input type="url" id="cfgFirebaseUrl" placeholder="https://budget-app-fc080-default-rtdb.europe-west1.firebasedatabase.app" class="w-full px-3 py-2 rounded-xl bg-neutral-950 border border-neutral-700 text-white placeholder-neutral-500 focus:border-orange-500 outline-none text-xs font-mono" />
-      </div>
-
-      <div class="flex gap-3 pt-1">
-        <button type="button" id="reset-cache-btn" class="py-3 px-4 rounded-xl bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 text-neutral-300 font-semibold text-xs transition" title="Lokalen Bild-Cache neu aufbauen">Cache neu laden</button>
-        <button type="button" id="settings-save-btn" class="flex-1 py-3 px-4 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-semibold text-sm shadow-md transition">Speichern &amp; Sync</button>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
-    }
-
-    const DEFAULT_FIREBASE_URL = 'https://budget-app-fc080-default-rtdb.europe-west1.firebasedatabase.app';
-
-    const CUSTOM_ICON_DATA_URL = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAYAAAD0eNT6AACI3UlEQVR4nO3dd5wcWXUv8N+5VdU9eZRHOee80iqnYTEYk41tMGByfCQTjDE2wQRjTOYRTTAsxkRjFvMWWBOsuIqruMphlcNIGk2e6a6697w/qq/UavV0mKCZ7j7fD/NZNNNdXVVdVffcdC4BYAghhBCipKiB3gEhhBBC3H8SAAghhBAlSAIAIYQQogRJACCEEEKUIAkAhBBCiBIkAYAQQghRgiQAEEIIIUqQBABCCCFECZIAQAghhChBEgAIIYQQJUgCACGEEKIESQAghBBClCAJAIQQQogSJAGAEEIIUYIkABBCCCFKkAQAQgghRAmSAEAIIYQoQRIACCGEECVIAgAhhBCiBEkAIIQQQpQgCQCEEEKIEiQBgBBCCFGCJAAQQgghSpAEAEIIIUQJkgBACCGEKEESAAghhBAlSAIA
+            <div id="settingsMovieCount" class="font-
