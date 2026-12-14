@@ -153,7 +153,7 @@
           </div>
         </div>
 
-        <div id="movieListContainer" class="divide-y divide-neutral-800/80 max-h-[calc(100vh-235px)] landscape:max-h-[calc(100vh-175px)] md:max-h-[calc(100vh-175px)] overflow-y-auto"></div>
+        <div id="movieListContainer" class="divide-y divide-neutral-800/80 max-h-[calc(100vh-235px)] landscape:max-h-[calc(100vh-320px)] md:max-h-[calc(100vh-320px)] overflow-y-auto"></div>
       </section>
 
       <aside id="desktopDetailPane" class="hidden landscape:flex md:flex landscape:col-span-5 md:col-span-5 bg-neutral-950 border border-neutral-800 rounded-2xl p-5 shadow-lg flex-col sticky top-4">
@@ -246,6 +246,8 @@
     let searchQuery = '';
     let isSyncing = false;
     let objectUrlCache = new Map();
+    let randomHistory = [];
+    let randomHistoryPos = -1;
 
     let appMeta = {
       lastUpdated: '',
@@ -474,6 +476,8 @@
         }
 
         movies = data.movies;
+        randomHistory = [];
+        randomHistoryPos = -1;
         appMeta.lastUpdated = data.updatedAt || new Date().toLocaleString('de-CH');
         sortMoviesAlphabetically();
         saveLocalMovies();
@@ -607,8 +611,12 @@
       });
     }
 
-    function selectMovie(index, openMobileModal = false, scrollToActive = false) {
+    function selectMovie(index, openMobileModal = false, scrollToActive = false, keepRandomMode = false) {
       if (index < 0 || index >= movies.length) return;
+      if (!keepRandomMode) {
+        randomHistory = [];
+        randomHistoryPos = -1;
+      }
       selectedIndex = index;
       renderMovieList();
       renderMovieDetail(movies[index]);
@@ -623,8 +631,44 @@
       }
     }
 
+    function pickRandomMovie(openMobileModal = true, scrollBlock = 'center') {
+      const pool = getFilteredMovies();
+      if (pool.length === 0) {
+        showToast('Keine Filme zur Auswahl vorhanden', 'warning');
+        return;
+      }
+
+      let candidates = pool;
+      if (pool.length > 1 && selectedIndex >= 0) {
+        candidates = pool.filter((item) => item.originalIndex !== selectedIndex);
+      }
+      const pick = candidates[Math.floor(Math.random() * candidates.length)];
+
+      if (randomHistoryPos < randomHistory.length - 1) {
+        randomHistory = randomHistory.slice(0, randomHistoryPos + 1);
+      }
+      randomHistory.push(pick.originalIndex);
+      randomHistoryPos = randomHistory.length - 1;
+
+      selectMovie(pick.originalIndex, openMobileModal, false, true);
+      const activeRow = document.querySelector(`.movie-row[data-idx="${pick.originalIndex}"]`);
+      activeRow?.scrollIntoView({ behavior: 'smooth', block: scrollBlock });
+    }
+
     function navigateRelativeMovie(step) {
       if (selectedIndex < 0) return;
+
+      if (randomHistory.length > 0 && randomHistoryPos >= 0) {
+        const nextRandomPos = randomHistoryPos + step;
+        if (nextRandomPos >= 0 && nextRandomPos < randomHistory.length) {
+          randomHistoryPos = nextRandomPos;
+          selectMovie(randomHistory[randomHistoryPos], false, true, true);
+        } else if (step > 0 && nextRandomPos >= randomHistory.length) {
+          pickRandomMovie(false, 'nearest');
+        }
+        return;
+      }
+
       const filtered = getFilteredMovies();
       if (filtered.length === 0) return;
 
@@ -634,7 +678,7 @@
       const targetPos = posInFiltered + step;
       if (targetPos < 0 || targetPos >= filtered.length) return;
 
-      selectMovie(filtered[targetPos].originalIndex, false, true);
+      selectMovie(filtered[targetPos].originalIndex, false, true, false);
     }
 
     function cleanTitleForSearch(rawTitle) {
@@ -659,9 +703,17 @@
       }
 
       const filtered = getFilteredMovies();
-      const posInFiltered = filtered.findIndex((item) => item.originalIndex === selectedIndex);
-      const hasPrev = posInFiltered > 0;
-      const hasNext = posInFiltered !== -1 && posInFiltered < filtered.length - 1;
+      let hasPrev = false;
+      let hasNext = false;
+
+      if (randomHistory.length > 0 && randomHistoryPos >= 0) {
+        hasPrev = randomHistoryPos > 0;
+        hasNext = randomHistoryPos < randomHistory.length - 1 || filtered.length > 1;
+      } else {
+        const posInFiltered = filtered.findIndex((item) => item.originalIndex === selectedIndex);
+        hasPrev = posInFiltered > 0;
+        hasNext = posInFiltered !== -1 && posInFiltered < filtered.length - 1;
+      }
 
       const searchName = encodeURIComponent(cleanTitleForSearch(movie.t));
       const ofdbUrl = `https://www.ofdb.de/suchergebnis/?${searchName}`;
@@ -758,6 +810,8 @@
 
       searchInput?.addEventListener('input', (e) => {
         searchQuery = e.target.value;
+        randomHistory = [];
+        randomHistoryPos = -1;
         if (clearSearchBtn) {
           clearSearchBtn.classList.toggle('hidden', searchQuery.length === 0);
         }
@@ -769,6 +823,8 @@
 
       clearSearchBtn?.addEventListener('click', () => {
         searchQuery = '';
+        randomHistory = [];
+        randomHistoryPos = -1;
         if (searchInput) searchInput.value = '';
         clearSearchBtn.classList.add('hidden');
         renderMovieList();
@@ -778,15 +834,7 @@
       });
 
       document.getElementById('random-movie-btn')?.addEventListener('click', () => {
-        const pool = getFilteredMovies();
-        if (pool.length === 0) {
-          showToast('Keine Filme zur Auswahl vorhanden', 'warning');
-          return;
-        }
-        const pick = pool[Math.floor(Math.random() * pool.length)];
-        selectMovie(pick.originalIndex, true);
-        const activeRow = document.querySelector(`.movie-row[data-idx="${pick.originalIndex}"]`);
-        activeRow?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        pickRandomMovie(true, 'center');
       });
 
       document.getElementById('sync-now-btn')?.addEventListener('click', () => {
